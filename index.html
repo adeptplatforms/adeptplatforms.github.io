@@ -32,6 +32,7 @@
 <link rel="apple-touch-icon" href="/assets/icon-180.png">
 <meta name="theme-color" content="#0B1E3A">
 <link rel="preload" href="/assets/fonts/InstrumentSans-Var.woff2" as="font" type="font/woff2" crossorigin>
+<!-- TODO(iOS): when the App Store link is live, add "iOS" to operatingSystem and the App Store URL to the Organization sameAs below. -->
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "name": "Adept Training Platforms", "alternateName": ["Adept Platforms", "Adept"], "url": "https://www.adept-platforms.com/", "@id": "https://www.adept-platforms.com/#website", "publisher": {"@id": "https://www.adept-platforms.com/#organization"}}, {"@type": "Organization", "name": "Adept Training Platforms Ltd", "url": "https://www.adept-platforms.com/", "areaServed": "GB", "identifier": "Company number 17275687", "logo": "https://www.adept-platforms.com/assets/icon-512.png", "founder": {"@type": "Person", "name": "Omar Jundi", "sameAs": ["https://www.linkedin.com/in/omar-jundi-475263273"]}, "@id": "https://www.adept-platforms.com/#organization", "alternateName": ["Adept Training Platforms", "Adept Platforms"], "sameAs": ["https://play.google.com/store/apps/details?id=com.adeptplatforms.adept"]}, {"@type": "SoftwareApplication", "name": "Adept", "applicationCategory": "BusinessApplication", "operatingSystem": "Web, Android", "url": "https://www.adept-platforms.com/", "description": "Adept runs postgraduate medical training programmes: trainees, rotations and placements, less-than-full-time and completion dates, ARCPs, teaching and handbooks. Used every day by an NHS School of Anaesthesia. Cyber Essentials certified, DSPT Standards Met and ICO registered.", "publisher": {"@id": "https://www.adept-platforms.com/#organization"}}]}</script>
 <link rel="stylesheet" href="/assets/base.css">
 <style>
@@ -43,6 +44,8 @@
 .ctas{display:flex;flex-wrap:wrap;gap:12px}
 .tour{display:inline-flex;align-items:center;gap:8px;height:52px;padding:0 4px;font-weight:500;font-size:16px;color:var(--navy);text-underline-offset:.28em}
 .tour:hover{color:var(--ink)}
+.hero-side p.invited{font-size:15px;color:var(--muted)}
+.invited a{color:var(--navy);font-weight:500}
 .tour svg{width:12px;height:12px;flex-shrink:0}
 @media (max-width:900px){.hero h1,.hero-side{grid-column:1/-1}.hero-side{margin-top:24px;padding-left:0}}
 
@@ -171,14 +174,31 @@ p,li{text-wrap:pretty}
 .tools .btn-line:hover{background:#fff;color:var(--ink)}
 @media (max-width:900px){.tools h2,.tools p,.tools .res{grid-column:1/-1}.tools .res{margin-top:32px}}
 
+/* a director's year */
+.moments{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.moments li{padding:24px 0;border-bottom:1px solid var(--rule);row-gap:8px}
+.moments h3{grid-column:1/4;font-size:20px;font-weight:600;letter-spacing:-.015em;line-height:1.25}
+.moments p{color:var(--text);font-size:16px}
+.moments p span{display:block;margin-bottom:4px;font-size:13px;font-weight:600;letter-spacing:.01em;color:var(--muted)}
+.moments .was{grid-column:4/8;padding-right:24px;color:var(--muted)}
+.moments .now{grid-column:8/13}
+.moments .now span{color:var(--navy)}
+.moments .now a{display:inline-block;margin-top:6px;font-size:14px;font-weight:500;color:var(--navy)}
+@media (max-width:900px){.moments h3,.moments .was,.moments .now{grid-column:1/-1}.moments .was{padding-right:0}}
+.voices{margin-top:56px;row-gap:40px}
+.voices figure{grid-column:span 6;margin:0;padding-top:24px;border-top:2px solid var(--ink);display:flex;flex-direction:column;gap:16px}
+.voices blockquote{margin:0;font-weight:500;font-size:clamp(19px,1.6vw,23px);line-height:1.4;letter-spacing:-.01em;color:var(--ink);text-wrap:pretty}
+.voices figcaption{font-size:15px;font-weight:600;color:var(--muted)}
+@media (max-width:900px){.voices figure{grid-column:1/-1}}
+
 /* security */
-.creds{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:2px solid var(--ink);border-bottom:1px solid var(--rule)}
-.creds li{padding:24px 20px 24px 0;display:flex;flex-direction:column;gap:6px}
-.creds li + li{padding-left:20px;border-left:1px solid var(--rule)}
+.creds{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px solid var(--ink)}
+.creds li{padding:24px 20px 24px 0;display:flex;flex-direction:column;gap:6px;border-bottom:1px solid var(--rule)}
+.creds li:not(:nth-child(3n+1)){padding-left:20px;border-left:1px solid var(--rule)}
 .creds b{font-size:18px;font-weight:600;letter-spacing:-.01em}
 .creds span{font-size:14px;color:var(--muted)}
 .creds a{margin-top:auto;padding-top:10px;font-size:14px;font-weight:500;color:var(--navy)}
-@media (max-width:1100px){.creds{grid-template-columns:repeat(2,minmax(0,1fr))}.creds li{border-bottom:1px solid var(--rule)}.creds li + li{border-left:0;padding-left:0}.creds li:nth-child(even){padding-left:20px;border-left:1px solid var(--rule)}}
+@media (max-width:1100px){.creds{grid-template-columns:repeat(2,minmax(0,1fr))}.creds li:not(:nth-child(3n+1)){border-left:0;padding-left:0}.creds li:nth-child(even){padding-left:20px;border-left:1px solid var(--rule)}}
 @media (max-width:560px){.creds{grid-template-columns:1fr}.creds li:nth-child(even){padding-left:0;border-left:0}}
 .sec-body{margin-top:56px}
 .sec-body .text{grid-column:1/6;display:flex;flex-direction:column;gap:18px;color:var(--text);font-size:17px}
@@ -238,6 +258,7 @@ p,li{text-wrap:pretty}
           <a class="btn btn-line" href="/cct-calculator/">Try the CCT calculator</a>
           <a class="tour" href="/video-1-dashboard.html"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.6v8.8L10.4 6z" fill="currentColor"/></svg>Watch a short tour</a>
         </div>
+        <p class="invited">Already invited? <a href="https://manage.adept-platforms.com">Sign in on the web</a> or <a href="https://play.google.com/store/apps/details?id=com.adeptplatforms.adept" rel="noopener">get it on Google Play</a>.<!-- TODO(iOS): when the unlisted App Store link is live, add: or <a href="APP_STORE_URL" rel="noopener">on the App Store</a> --></p>
       </div>
     </div>
 
@@ -284,6 +305,50 @@ p,li{text-wrap:pretty}
     </div>
   </section>
 
+  <section class="wrap" id="directors" aria-labelledby="directors-h">
+    <div class="sec-head grid">
+      <h2 id="directors-h">A programme director&rsquo;s year, before and with adept.</h2>
+      <p>The same jobs come round every rotation. This is what each one looks like now.</p>
+    </div>
+    <ol class="moments">
+      <li class="grid">
+        <h3>Allocating the rotation</h3>
+        <p class="was"><span>Before</span>Names in one spreadsheet, trust places in another, and trainees&rsquo; preferences spread across emails.</p>
+        <p class="now"><span>With adept</span>Every trainee who needs a placement is on one board, with the trusts they asked for and why. Each trust&rsquo;s places fill as you choose, and you save the rotation once.</p>
+      </li>
+      <li class="grid">
+        <h3>Telling trusts in time</h3>
+        <p class="was"><span>Before</span>An arrivals list emailed to medical staffing, forwarded to the college tutor, each copy a little more out of date.</p>
+        <p class="now"><span>With adept</span>When you finalise, each college tutor sees who is arriving, from where and when. You see which trusts and trainees were told 12 weeks ahead and which are still due; tutors record the 8-week work schedule and 6-week rota beside it. <a href="/video-10-notices.html">Watch notices</a></p>
+      </li>
+      <li class="grid">
+        <h3>&ldquo;When do I finish?&rdquo;</h3>
+        <p class="was"><span>Before</span>A completion date recounted by hand after every change to working pattern or time out, then copied into every list that holds it.</p>
+        <p class="now"><span>With adept</span>Each trainee&rsquo;s end of training is counted to the day from their working pattern and time out, and recounted when either changes. A request to go less than full time arrives with its new end date, which you see before you approve. <a href="/video-9-requests.html">Watch requests</a></p>
+      </li>
+      <li class="grid">
+        <h3>ARCP season</h3>
+        <p class="was"><span>Before</span>Forms in one place, evidence in another, and the outcome typed into more than one record.</p>
+        <p class="now"><span>With adept</span>Trainees fill in their pre-ARCP checklist themselves, and you see how far each has got. Panel members get a review sheet, the outcome is recorded once, and the trainee sees it on their ARCP page. <a href="/video-4-arcps.html">Watch ARCPs</a></p>
+      </li>
+      <li class="grid">
+        <h3>Tutors and trainees, without asking you</h3>
+        <p class="was"><span>Before</span>The same questions by email: who is coming, at what grade, full time or not.</p>
+        <p class="now"><span>With adept</span>College tutors see their own trust&rsquo;s trainees, supervisors and handbook. Trainees see their own record, and six weeks before a move they can open their next trust&rsquo;s induction handbook. <a href="/video-11-trust.html">Watch the trust view</a></p>
+      </li>
+    </ol>
+    <div class="grid voices">
+      <figure>
+        <blockquote>&ldquo;Since adopting Adept, the platform has saved me several hours of administrative work every week&hellip; One of Adept&rsquo;s standout strengths is its intuitive summary dashboards, which provide an immediate, accurate overview of every trainee&rsquo;s current status and progression at a glance. This visibility allows for proactive support rather than reactive troubleshooting.&rdquo;</blockquote>
+        <figcaption>Training Programme Director, core training</figcaption>
+      </figure>
+      <figure>
+        <blockquote>&ldquo;It has saved me hours of work previously spent navigating multiple spreadsheets&hellip; It gives everyone access to the information they need, streamlines communication and significantly reduces the volume of emails from trainees and CTs. It has genuinely transformed the way I manage my TPD role.&rdquo;</blockquote>
+        <figcaption>Training Programme Director, higher training</figcaption>
+      </figure>
+    </div>
+  </section>
+
   <section class="wrap" id="product" aria-labelledby="product-h">
     <div class="sec-head grid">
       <h2 id="product-h">The whole training year, in one place.</h2>
@@ -307,7 +372,7 @@ p,li{text-wrap:pretty}
         <div class="when">Every week<small>on every placement</small></div>
         <div class="what">
           <h3>Supervisors, teaching and the trainee&rsquo;s phone</h3>
-          <p>Educational and clinical supervisors on every placement, a light meeting log, teaching attendance by QR code or check-in code. Trainees see their placements, ARCP checklist and calendar in the browser or the <a href="https://play.google.com/store/apps/details?id=com.adeptplatforms.adept">Android app</a>; iPhone users use the web app.</p>
+          <p>Educational and clinical supervisors on every placement, a light meeting log, teaching attendance by QR code or check-in code. Trainees see their placements, ARCP checklist and calendar in the browser or the <a href="https://play.google.com/store/apps/details?id=com.adeptplatforms.adept">Android app</a>; iPhone users use the web app.<!-- TODO(iOS): when the unlisted App Store link is live, link the iPhone app here --></p>
         </div>
         <div class="demo mini" aria-hidden="true">
           <div class="line"><span>Next placement</span>Leeds, 3 Feb</div>
@@ -417,14 +482,15 @@ p,li{text-wrap:pretty}
   <section class="wrap" id="security" aria-labelledby="security-h">
     <div class="sec-head grid">
       <h2 id="security-h">Built to be checked.</h2>
-      <p>Each of these can be verified independently. Our DTAC form, evidence pack and data protection impact assessment are available on request.</p>
+      <p>The DSPT, Cyber Essentials and ICO entries can be checked on public registers. Our DTAC form, evidence pack and data protection impact assessment are available on request.</p>
     </div>
     <ul class="creds">
-      <li><b>DSPT Standards Met</b><span>2026-27, ODS code J3Y3I</span><a href="https://www.dsptoolkit.nhs.uk/OrganisationSearch/J3Y3I">Check on the toolkit</a></li>
+      <li><b>DSPT Standards Met</b><span>2026-27, ODS code J3Y3I, valid to 30 June 2028</span><a href="https://www.dsptoolkit.nhs.uk/OrganisationSearch/J3Y3I">Check on the toolkit</a></li>
       <li><b>Cyber Essentials</b><span>Whole organisation, certified 21 September 2026</span><a href="https://registry.blockmarktech.com/certificates/cfd5f536-7937-4918-b116-7f67700d8b3e/?share_key=WxYNx8cnw9Szfhapj4p8n1DGxE-FGnPcc2ch81dsObM">Verify the certificate</a></li>
-      <li><b>ICO registered</b><span>Registration ZC185340</span><a href="https://ico.org.uk/ESDWebPages/Entry/ZC185340">Check the register</a></li>
-      <li><b>DTAC complete</b><span>Form and evidence pack</span><a href="mailto:support@adept-platforms.com?subject=IG%20pack%20request">Request the IG pack</a></li>
-      <li><b>Penetration tested</b><span>October 2026, findings retested November 2026</span><a href="https://manage.adept-platforms.com/.well-known/security.txt">Security contact</a></li>
+      <li><b>ICO registered</b><span>Adept Training Platforms Ltd, registration ZC185340</span><a href="https://ico.org.uk/ESDWebPages/Entry/ZC185340">Check the register</a></li>
+      <li><b>NHS Cyber Security Charter</b><span>Signed as a supplier to the NHS, 5 November 2026; listing awaits NHS review</span><a href="https://digital.nhs.uk/cyber-and-data-security/guidance-and-resources/cyber-security-charter-for-suppliers-to-the-nhs">About the charter</a></li>
+      <li><b>Penetration tested</b><span>Independent test in October 2026; both medium findings fixed and verified at retest in November</span><a href="https://manage.adept-platforms.com/.well-known/security.txt">Security contact</a></li>
+      <li><b>DTAC form and evidence complete</b><span>Ready for your own assessment</span><a href="mailto:support@adept-platforms.com?subject=IG%20pack%20request">Request the IG pack</a></li>
     </ul>
     <div class="grid sec-body">
       <div class="text">
@@ -438,12 +504,14 @@ p,li{text-wrap:pretty}
         </div>
       </div>
       <ul class="controls">
-        <li><b>Two-factor sign-in</b><span>Required on every account: directors, tutors and trainees.</span></li>
-        <li><b>UK and EU hosting</b><span>Training data is held in the UK and the European Union.</span></li>
+        <li><b>Two-factor sign-in</b><span>Required on every account: directors, tutors and trainees. A passkey (fingerprint or face) can be used instead, on the web and Android.</span></li>
+        <li><b>Where data is held</b><span>Training records in the EU (Belgium and the Netherlands); uploaded files and server functions in London. The privacy notice lists the rest.</span></li>
+        <li><b>Encryption</b><span>Encrypted in transit and at rest.</span></li>
         <li><b>Role-based access</b><span>Users see only what their role and region permit, proven by automated allow-and-deny checks whenever the rules change.</span></li>
         <li><b>Invite-only</b><span>No public sign-up. Every account is overseen by a programme director.</span></li>
         <li><b>Audit logging</b><span>Key actions are recorded for accountability.</span></li>
-        <li><b>Backups</b><span>Encrypted backups and point-in-time recovery.</span></li>
+        <li><b>Backups</b><span>Point-in-time recovery for 7 days, and weekly backups kept for 14 weeks.</span></li>
+        <li><b>Accessibility</b><span>Working to WCAG 2.2 AA, with an independent audit planned for January 2027.</span></li>
         <li><b>Training data only</b><span>Not a clinical system. It holds no patient data.</span></li>
       </ul>
     </div>
@@ -490,6 +558,13 @@ p,li{text-wrap:pretty}
       <a href="/business-continuity/">Business continuity plan</a>
       <a href="/carbon-reduction/">Carbon reduction plan</a>
       <a href="/incident-response/">Security incident response</a>
+    </nav>
+    <nav aria-label="Get the app">
+      <b>Get the app</b>
+      <a href="https://play.google.com/store/apps/details?id=com.adeptplatforms.adept" rel="noopener">Android, on Google Play</a>
+      <!-- TODO(iOS): when the unlisted App Store link is live, add here:
+      <a href="APP_STORE_URL" rel="noopener">iPhone, on the App Store</a> -->
+      <a href="https://manage.adept-platforms.com">Sign in on the web</a>
     </nav>
     <a class="ce" href="https://registry.blockmarktech.com/certificates/cfd5f536-7937-4918-b116-7f67700d8b3e/?share_key=WxYNx8cnw9Szfhapj4p8n1DGxE-FGnPcc2ch81dsObM"><img src="/cyber-essentials-certified.png" alt="Cyber Essentials certified"></a>
     <div class="legal"><span>&copy; 2026 Adept Training Platforms Ltd, company no. 17275687.</span><span>Not a clinical system. Manages training data only.</span></div>
