@@ -8,7 +8,12 @@
     var open = top.classList.toggle('open');
     btn.setAttribute('aria-expanded', open ? 'true' : 'false');
   });
+  function shut() { top.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && top.classList.contains('open')) { shut(); btn.focus(); }
+  });
+  document.addEventListener('click', function (e) { if (!top.contains(e.target)) shut(); });
   top.querySelectorAll('.nav a').forEach(function (a) {
-    a.addEventListener('click', function () { top.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); });
+    a.addEventListener('click', shut);
   });
 })();

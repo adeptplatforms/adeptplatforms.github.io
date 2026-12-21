@@ -55,6 +55,33 @@ section.block { padding: 24px 0 56px; }
 .prose th, .prose td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
 .prose th { position: relative; background: var(--wash); color: var(--ink); font-weight: 600; font-size: 14px; white-space: nowrap; }
 .prose tr:last-child td { border-bottom: 0; }
+.prose td ul { margin: 0; padding-left: 18px; }
+.prose td li { margin: 0 0 6px; }
+/* Three columns or more: a row becomes a short list on a phone, so nothing is cut off. */
+@media (max-width: 640px) {
+  .prose table.stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .prose table.stack tbody, .prose table.stack tr, .prose table.stack td { display: block; }
+  .prose table.stack tr { padding: 14px 16px; border-bottom: 1px solid var(--rule-soft); }
+  .prose table.stack tr:last-child { border-bottom: 0; }
+  .prose table.stack td { padding: 0; border: 0; }
+  .prose table.stack td + td { margin-top: 8px; }
+  .prose table.stack td[data-th]::before { content: attr(data-th); display: block; font-size: 13px; color: var(--muted); }
+}
+/* The changeover dates: label and date side by side, one changeover after another. */
+@media (max-width: 640px) {
+  #co-table, #co-table tbody, #co-table tr { display: block !important; }
+  #co-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #co-table tr { padding: 14px 16px; border-bottom: 1px solid var(--rule-soft); }
+  #co-table tr:last-child { border-bottom: 0; }
+  #co-table td { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; border: 0; white-space: nowrap; }
+  #co-table td::before { color: var(--muted); }
+  #co-table td:nth-child(2)::before { content: "Last day before"; }
+  #co-table td:nth-child(3)::before { content: "12 weeks: placement details"; }
+  #co-table td:nth-child(4)::before { content: "8 weeks: work schedule"; }
+  #co-table td:nth-child(5)::before { content: "6 weeks: rota slot"; }
+  #co-table td:nth-child(n+2) { font-size: 14px; }
+  #co-table td:last-child { padding-top: 8px; }
+}
 .table-scroll { overflow-x: auto; }
 .table-scroll table { display: table !important; width: 100%; }
 .note { border-left: 3px solid var(--navy); background: var(--navy-wash); padding: 14px 18px; border-radius: 0 8px 8px 0; font-size: 15px; color: var(--text); margin: 0 0 22px; }
@@ -123,8 +150,9 @@ input[type=date]:disabled { background: var(--wash); color: var(--muted); }
 .divider { height: 1px; background: var(--line); margin: 6px 0 20px; }
 .result { min-height: 420px; position: sticky; top: 96px; }
 @media (max-width: 960px) { .result { position: static; min-height: 0; } }
+@media (max-width: 960px) { .result .r-empty { min-height: 140px; } }
+.result:has(.r-empty) #copy, .result:has(.r-empty) #print { display: none; }
 .r-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 360px; color: var(--text-2); max-width: 340px; margin: 0 auto; }
-.r-icon { width: 52px; height: 52px; border-radius: 14px; background: var(--navy-wash); color: var(--navy); display: grid; place-items: center; margin-bottom: 14px; }
 .r-date { font: 600 clamp(32px, 4.4vw, 46px)/1.05 var(--head); letter-spacing: -0.02em; color: var(--ink); margin: 0 0 10px; animation: rise .35s ease; }
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .r-sub { margin: 0 0 14px; color: var(--text-2); font-size: 15px; }
@@ -225,9 +253,8 @@ dialog.info::backdrop { background: rgba(11,30,58,.38); animation: info-fade .2s
 @media print { .info-btn { display: none !important; } }
 
 /* Changeover dates: subscribe (2026-10-12) */
-.co-sub { margin-bottom: 16px; display: flex; flex-direction: column; gap: 16px; background: linear-gradient(180deg, var(--navy-wash), var(--card) 70%); border-color: #D6E0EE; }
+.co-sub { margin-bottom: 16px; display: flex; flex-direction: column; gap: 16px; }
 .co-sub-head { display: flex; gap: 14px; align-items: flex-start; }
-.co-sub-icon { flex: none; width: 44px; height: 44px; border-radius: 11px; background: var(--navy); color: #fff; display: grid; place-items: center; }
 .co-sub-text { min-width: 0; }
 .co-sub-text h2 { font: 600 19px/1.3 var(--head); color: var(--ink); margin: 0 0 4px; }
 .co-sub-text p { margin: 0; font-size: 14.5px; color: var(--text-2); max-width: 62ch; }
@@ -257,7 +284,7 @@ h3 { font-weight: 600; font-size: 20px; line-height: 1.3; letter-spacing: -0.015
 .lede { font-size: 19px; line-height: 1.5; color: var(--text); max-width: 640px; text-wrap: pretty; }
 .prose { font-size: 17px; line-height: 1.6; color: var(--text); }
 .prose a { color: var(--ink); }
-.prose h2 { border-top: 1px solid var(--rule); padding-top: 32px; margin-top: 48px; }
+.prose h2 { border-top: 1px solid var(--rule); padding-top: 28px; margin-top: 36px; }
 .prose h2:first-child { border-top: 0; padding-top: 0; }
 .article { grid-template-columns: minmax(0, 740px) 300px; gap: 96px; padding-bottom: 96px; }
 @media (max-width: 1100px) { .article { gap: 48px; grid-template-columns: minmax(0, 1fr) 260px; } }
@@ -297,7 +324,7 @@ section.block { padding: 8px 0 72px; }
 .band .btn-outline:hover { background: rgba(255,255,255,.08); }
 @media (max-width: 760px) { .band { padding: 32px 24px; } }
 
-input[type=date], input[type=number], select, .seg button, .iconbtn, .method-note, .r-error, .wi, .wi-icon, .r-icon, .co-sub-icon, .info-x { border-radius: 4px; }
+input[type=date], input[type=number], select, .seg button, .iconbtn, .method-note, .r-error, .wi, .wi-icon, .info-x { border-radius: 4px; }
 input[type=date], input[type=number], select { font-family: var(--sans); font-size: 16px; border-color: var(--line-2); }
 input:focus, select:focus { border-color: var(--ink); box-shadow: 0 0 0 3px rgba(11,30,58,.12); }
 .seg button { font-family: var(--sans); }
@@ -312,7 +339,6 @@ input:focus, select:focus { border-color: var(--ink); box-shadow: 0 0 0 3px rgba
 .wi-delta { border-radius: 2px; }
 dialog.info { border-radius: 4px; box-shadow: none; border: 1px solid var(--rule); }
 .co-sub { background: var(--paper); border-color: var(--rule); }
-.co-sub-icon { background: var(--ink); }
 
 /* policies and FAQ */
 .doc-meta { font-size: 15px; color: var(--muted); margin: 0; }

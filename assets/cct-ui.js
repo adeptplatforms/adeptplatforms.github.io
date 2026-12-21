@@ -13,7 +13,7 @@
   var DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   var DAYS_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   var PATTERNS = [[1, 'Full time'], [0.9, '90%'], [0.8, '80%'], [0.7, '70%'], [0.6, '60%'], [0.5, '50%'],
-                  [0, 'Time out (not counted)']];
+                  [0, 'Time out']];
 
   function fmt(n, long) {
     var p = C.parts(n);
@@ -167,9 +167,7 @@
     var st = stage(), m = method();
     var endLabel = st && st.endLabel ? st.endLabel : 'Estimated completion date';
     if (start === null) {
-      out.innerHTML = '<div class="r-empty"><div class="r-icon" aria-hidden="true">' +
-        '<svg width="22" height="22" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>' +
-        '</div><p><strong>Enter the date this stage of training started</strong> (or will start) to see the date it ends.</p></div>';
+      out.innerHTML = '<div class="r-empty"><p><strong>Enter the date this stage of training started</strong> (or will start) to see the date it ends.</p></div>';
       renderWhatIf(null);
       return;
     }

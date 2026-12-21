@@ -133,13 +133,13 @@
     <div class="prose">
       <h2>How each method counts</h2>
       <p>A year at 80% counts as 0.8 of a year, and time out does not count. Each college does the sum slightly differently, so dates can be a few days apart.</p>
-      <table>
+      <table class="stack">
         <thead><tr><th>Method</th><th>Unit</th><th>Each period counts</th><th>Then</th></tr></thead>
         <tbody>
-          <tr><td><strong>RCoA</strong> (anaesthetics), workbook v4.5</td><td>Days, 365 a year</td><td>(finish − start) × WTE, rounded up for each row</td><td>A date within six days of the February or August changeover moves to the Tuesday before it</td></tr>
-          <tr><td><strong>RCEM</strong> (emergency medicine), 2026 calculator</td><td>Months, 72 for the programme</td><td>(finish − start + 1) × WTE ÷ (365 ÷ 12)</td><td>The rest is projected at 30.4 days a month; no changeover rule</td></tr>
-          <tr><td><strong>RCPCH</strong> (paediatrics), progression guide 2025</td><td>Days, 365 a year</td><td>(finish − start) × WTE</td><td>Days still needed ÷ the WTE you expect to work; no changeover rule</td></tr>
-          <tr><td><strong>Simple pro rata</strong> (other specialties)</td><td>Days, 365 a year</td><td>Each calendar day × WTE</td><td>Training ends the day the total is reached</td></tr>
+          <tr><td><strong>RCoA</strong> (anaesthetics), workbook v4.5</td><td data-th="Unit">Days, 365 a year</td><td data-th="Each period counts">(finish − start) × WTE, rounded up for each row</td><td data-th="Then">A date within six days of the February or August changeover moves to the Tuesday before it</td></tr>
+          <tr><td><strong>RCEM</strong> (emergency medicine), 2026 calculator</td><td data-th="Unit">Months, 72 for the programme</td><td data-th="Each period counts">(finish − start + 1) × WTE ÷ (365 ÷ 12)</td><td data-th="Then">The rest is projected at 30.4 days a month; no changeover rule</td></tr>
+          <tr><td><strong>RCPCH</strong> (paediatrics), progression guide 2025</td><td data-th="Unit">Days, 365 a year</td><td data-th="Each period counts">(finish − start) × WTE</td><td data-th="Then">Days still needed ÷ the WTE you expect to work; no changeover rule</td></tr>
+          <tr><td><strong>Simple pro rata</strong> (other specialties)</td><td data-th="Unit">Days, 365 a year</td><td data-th="Each period counts">Each calendar day × WTE</td><td data-th="Then">Training ends the day the total is reached</td></tr>
         </tbody>
       </table>
       <p>For intensive care medicine, physician specialties, obstetrics and gynaecology, surgery, psychiatry and general practice, the college publishes no counting formula: completion dates are set by the deanery or the college's training body. The calculator uses simple pro rata for these and says so.</p>

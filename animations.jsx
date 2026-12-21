@@ -582,7 +582,9 @@ function Stage({
             transform: `scale(${scale})`,
             transformOrigin: 'center',
             flexShrink: 0,
-            boxShadow: '0 20px 60px rgba(0,0,0,0.4)',
+            // Covers the edge, where the light ground showed as a hairline round a dark scene.
+            outline: '6px solid var(--ink, #0a0a0a)',
+            outlineOffset: '-4px',
             display: 'block',
           }}
         >

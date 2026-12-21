@@ -33,7 +33,7 @@ h1,h2,h3,p{margin:0}
 .nav{display:flex;gap:32px;font-size:15px;color:var(--text)}
 .nav a{text-decoration:none}
 .nav a:hover{color:var(--ink);text-decoration:underline}
-.signin{font-size:15px;color:var(--navy);font-weight:500}
+.signin{padding:12px 4px;font-size:15px;color:var(--navy);font-weight:500}
 .menu-btn{display:none;font:500 15px var(--sans);color:var(--ink);background:none;border:1px solid var(--rule);border-radius:4px;padding:8px 12px;cursor:pointer}
 @media (max-width:900px){
   .nav{display:none}
