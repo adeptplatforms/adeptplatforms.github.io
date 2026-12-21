@@ -203,7 +203,7 @@ function TextSprite({
   y = 0,
   size = 48,
   color = '#111',
-  font = 'Inter, system-ui, sans-serif',
+  font = "'Instrument Sans', system-ui, sans-serif",
   weight = 600,
   entryDur = 0.45,
   exitDur = 0.35,
@@ -609,7 +609,7 @@ function Stage({
       flexDirection: 'column',
       alignItems: 'center',
       background: '#0a0a0a',
-      fontFamily: 'Inter, system-ui, sans-serif'
+      fontFamily: "'Instrument Sans', system-ui, sans-serif"
     }
   }, /*#__PURE__*/React.createElement("div", {
     style: {
@@ -721,10 +721,8 @@ function PlaybackBar({
     const total = Math.max(0, t);
     const m = Math.floor(total / 60);
     const s = Math.floor(total % 60);
-    const cs = Math.floor(total * 100 % 100);
-    return `${String(m).padStart(1, '0')}:${String(s).padStart(2, '0')}.${String(cs).padStart(2, '0')}`;
+    return `${m}:${String(s).padStart(2, '0')}`;
   };
-  const mono = 'JetBrains Mono, ui-monospace, SFMono-Regular, monospace';
   return /*#__PURE__*/React.createElement("div", {
     "data-omelette-chrome": true,
     style: {
@@ -732,14 +730,13 @@ function PlaybackBar({
       alignItems: 'center',
       gap: 12,
       padding: '8px 16px',
-      background: 'rgba(20,20,20,0.92)',
-      borderTop: '1px solid rgba(255,255,255,0.08)',
+      background: 'transparent',
       width: '100%',
       maxWidth: 680,
       alignSelf: 'center',
       borderRadius: 8,
       color: '#f6f4ef',
-      fontFamily: 'Inter, system-ui, sans-serif',
+      fontFamily: "'Instrument Sans', system-ui, sans-serif",
       userSelect: 'none',
       flexShrink: 0
     }
@@ -787,10 +784,9 @@ function PlaybackBar({
     fill: "currentColor"
   }))), /*#__PURE__*/React.createElement("div", {
     style: {
-      fontFamily: mono,
-      fontSize: 12,
+      fontSize: 13,
       fontVariantNumeric: 'tabular-nums',
-      width: 64,
+      width: 34,
       textAlign: 'right',
       color: '#f6f4ef'
     }
@@ -813,7 +809,7 @@ function PlaybackBar({
       left: 0,
       right: 0,
       height: 4,
-      background: 'rgba(255,255,255,0.12)',
+      background: 'rgba(255,255,255,0.3)',
       borderRadius: 2
     }
   }), /*#__PURE__*/React.createElement("div", {
@@ -822,7 +818,7 @@ function PlaybackBar({
       left: 0,
       width: `${pct}%`,
       height: 4,
-      background: 'oklch(72% 0.12 250)',
+      background: '#fff',
       borderRadius: 2
     }
   }), /*#__PURE__*/React.createElement("div", {
@@ -835,35 +831,17 @@ function PlaybackBar({
       marginLeft: -6,
       marginTop: -6,
       background: '#fff',
-      borderRadius: 6,
-      boxShadow: '0 2px 4px rgba(0,0,0,0.4)'
+      borderRadius: 6
     }
   })), /*#__PURE__*/React.createElement("div", {
     style: {
-      fontFamily: mono,
-      fontSize: 12,
+      fontSize: 13,
       fontVariantNumeric: 'tabular-nums',
-      width: 64,
+      width: 34,
       textAlign: 'left',
-      color: 'rgba(246,244,239,0.55)'
+      color: 'rgba(246,244,239,0.8)'
     }
-  }, fmt(duration)), typeof VideoEncoder !== 'undefined' && /*#__PURE__*/React.createElement(IconButton, {
-    title: "Export video",
-    onClick: () => window.parent.postMessage({
-      type: 'omelette:request-video-export'
-    }, '*')
-  }, /*#__PURE__*/React.createElement("svg", {
-    width: "14",
-    height: "14",
-    viewBox: "0 0 14 14",
-    fill: "none"
-  }, /*#__PURE__*/React.createElement("path", {
-    d: "M7 2v7m0 0L4 6m3 3l3-3M2 12h10",
-    stroke: "currentColor",
-    strokeWidth: "1.5",
-    strokeLinecap: "round",
-    strokeLinejoin: "round"
-  }))));
+  }, fmt(duration)));
 }
 function IconButton({
   children,
@@ -884,7 +862,7 @@ function IconButton({
       justifyContent: 'center',
       background: hover ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.04)',
       border: '1px solid rgba(255,255,255,0.1)',
-      borderRadius: 6,
+      borderRadius: 4,
       color: '#f6f4ef',
       cursor: 'pointer',
       padding: 0,

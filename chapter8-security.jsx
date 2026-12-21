@@ -1,219 +1,217 @@
-// Adept walkthrough — Chapter 8: "Governed by design" (58s)
-// Redrawn 7 Oct 2026 for the app's redesign: a white page in sections
-// divided by space and hairlines; invitations as rows, the two-factor code as
-// a framed sign-in panel, the audit log as a table, the safeguards as a row.
+// Adept walkthrough — Chapter 8: "Security" (58s)
+// Redrawn 21 Dec 2026 with screens the app has: Invitations, the sign-in code,
+// a trainee's Change history, then the security facts from the website.
 // Uses the shared kit (adept-video-kit.jsx), loaded before this file.
 /* global React */
 (() => {
 const { Stage, useTime, Easing, clamp } = window;
 const {
-  C, WIN, SB_W, TB_H, PAD, kf, Icon, Sidebar, TopBar, FilmRoot, Camera, AppWindow, Cursor, Captions,
-  TitleCard, EndCard, Pill, SectionTitle, QuietRow, Avatar, Swatch, card, btnPrimary,
+  C, WIN, SB_W, TB_H, PAD, Icon, Tile, Sidebar, TopBar, FilmRoot, Camera, AppWindow, Cursor, Captions,
+  TitleCard, EndCard, Pill, FilterChip, Avatar, card, btnPrimary, btnOutline,
 } = window.AdeptKit;
 
 // ── Layout (window coordinates; film = window + WIN.x / WIN.y) ──────────────
-const CX = SB_W + PAD;                    // content left (272)
-const CW = WIN.w - SB_W - 2 * PAD;        // content width (1404)
-const GAP = 32;
-const COL = (CW - GAP) / 2;               // 686
-const RX = CX + COL + GAP;                // right column left (990)
-const TOP_TITLE = 96, TOP_Y = 132, INV_ROW = 64;
-const CARD_H = 262;
-const AU_TITLE = 432, AU_HEAD = 468, AU_Y = 508, AU_ROW = 52;
-const SG_Y = 800;
-// The Verify button inside the sign-in panel (window coordinates).
-const VERIFY = { x: RX + 24, y: TOP_Y + 168, w: COL - 48, h: 44 };
-const VERIFY_F = { x: WIN.x + VERIFY.x + VERIFY.w / 2, y: WIN.y + VERIFY.y + VERIFY.h / 2 };
+const CX = SB_W + PAD, CW = WIN.w - SB_W - 2 * PAD, GAP = 24, COL = (CW - GAP) / 2;
+const RX = CX + COL + GAP;
+const at = (x, y, extra) => ({ position: 'absolute', left: x, top: y, ...extra });
+const tip = (x, y) => ({ x: WIN.x + x - 4, y: WIN.y + y - 3 });
+const SI = { x: (WIN.w - 440) / 2, y: 190, w: 440, h: 400 };   // the sign-in card
+const HIST_Y = 88 + 62;                                        // the Change history row
+const T = { signIn: 21.8, verify: 27.4, history: 30.0, load: 32.4, facts: 38.8 };
+const T_VERIFY = tip(SI.x + SI.w / 2, SI.y + 282);
+const T_LOAD = tip(CX + CW - 24 - 58, HIST_Y + 26);
 
 const CAPTIONS = [
-  [6.6, 12.8, 'NHS software has to be governed, not just useful.'],
-  [14.2, 20.6, 'Every account is invited — direct sign-ups are rejected.'],
-  [22.6, 29.0, 'Two-factor authentication on every account.'],
-  [31.0, 37.6, 'And every change is audited — who, what, when.'],
-  [39.6, 45.4, 'Role-scoped access, UK and EU hosting, point-in-time recovery.'],
-  [47.0, 52.0, 'Built for NHS governance from day one.'],
+  [6.6, 12.8, 'You can only join Adept if you are invited.'],
+  [14.2, 20.6, 'Programme directors invite their own trainees and tutors.'],
+  [22.6, 29.0, 'Every account needs a second step to sign in.'],
+  [31.0, 37.6, 'You can see who changed a trainee\'s record, and when.'],
+  [39.6, 44.6, 'Training records are held in the EU and files in London.'],
+  [45.6, 49.8, 'Backups go back to any point in the last 7 days.'],
 ];
 const CAM = [
   { t: 0.0, x: 960, y: 540, z: 1 },
-  { t: 6.2, x: 960, y: 540, z: 1 },
-  { t: 13.6, x: 960, y: 520, z: 1.05 },
-  { t: 15.2, x: 730, y: 330, z: 1.5 },
-  { t: 21.0, x: 734, y: 334, z: 1.5 },
-  { t: 23.0, x: 1430, y: 330, z: 1.5 },
-  { t: 29.4, x: 1434, y: 334, z: 1.5 },
-  { t: 31.4, x: 1084, y: 676, z: 1.36 },
-  { t: 38.0, x: 1084, y: 680, z: 1.36 },
-  { t: 40.0, x: 1084, y: 620, z: 1.1 },
-  { t: 46.0, x: 1084, y: 610, z: 1.08 },
-  { t: 47.6, x: 960, y: 540, z: 1.03 },
-  { t: 58, x: 960, y: 540, z: 1.03 },
+  { t: 12.4, x: 960, y: 520, z: 1.05 },
+  { t: 14.2, x: 1084, y: 460, z: 1.28 },
+  { t: 21.0, x: 1084, y: 464, z: 1.28 },
+  { t: 22.6, x: 960, y: 480, z: 1.4 },
+  { t: 29.4, x: 960, y: 484, z: 1.4 },
+  { t: 30.8, x: 1084, y: 450, z: 1.28 },
+  { t: 38.0, x: 1084, y: 454, z: 1.28 },
+  { t: 39.4, x: 960, y: 540, z: 1 },
+  { t: 58, x: 960, y: 540, z: 1 },
 ];
-const CLICKS = [27.4];
+const CLICKS = [T.verify, T.load];
 const CURSOR = [
-  { t: 23.6, x: 1500, y: 470, o: 0 },
-  { t: 24.2, x: 1500, y: 470, o: 1 },
-  { t: 26.6, x: VERIFY_F.x - 6, y: VERIFY_F.y - 6, o: 1 },
-  { t: 28.6, x: VERIFY_F.x - 6, y: VERIFY_F.y - 6, o: 1 },
-  { t: 29.2, x: VERIFY_F.x + 10, y: VERIFY_F.y + 30, o: 0 },
+  { t: 25.6, x: 1240, y: 700, o: 0 },
+  { t: 26.0, x: 1240, y: 700, o: 1 },
+  { t: 27.0, ...T_VERIFY, o: 1 },
+  { t: 28.2, ...T_VERIFY, o: 1 },
+  { t: 28.8, x: T_VERIFY.x + 30, y: T_VERIFY.y + 50, o: 0 },
+  { t: 30.8, x: 1200, y: 560, o: 0 },
+  { t: 31.2, x: 1200, y: 560, o: 1 },
+  { t: 32.1, ...T_LOAD, o: 1 },
+  { t: 33.2, ...T_LOAD, o: 1 },
+  { t: 34.0, x: T_LOAD.x + 20, y: T_LOAD.y + 320, o: 0 },
 ];
+const ease = (t, a, d = 0.45) => Easing.easeOutCubic(clamp((t - a) / d, 0, 1));
+const pressed = (t, c) => t >= c - 0.12 && t < c + 0.2;
 
-// ── Data ─────────────────────────────────────────────────────────────────────
-const INVITES = [
-  { name: 'Jonah Bekele', email: 'j.bekele@nhs.net', sub: 'Invited by Dr E. Marsh · accepted' },
-  { name: 'Harleen Kaur', email: 'h.kaur@nhs.net', sub: 'Invited by Dr E. Marsh · accepted' },
-];
-const AUDIT = [
-  ['14:32', 'Rotation allocated', <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>A. Okafor → <Swatch name="Caldermere General" size={10} />Caldermere General · Aug 2026</span>],
-  ['14:31', 'Outcome recorded', 'J. Bekele · ARCP outcome 1'],
-  ['14:28', 'LTFT changed', 'H. Kaur · 100% → 80% · CCT recalculated'],
-  ['14:21', 'Pause recorded', 'J. Bekele · parental leave · 9 months'],
-  ['14:12', 'Invitation sent', '190 draft invitations · Aug 2026 cohort'],
-];
-const SAFEGUARDS = [
-  ['people', 'Role-scoped access', 'Each role sees only what it needs'],
-  ['shield', 'Point-in-time recovery', '7 days of restore, plus weekly backups'],
-  ['building', 'UK and EU hosting', 'Database in the EU · files and functions in London'],
-  ['check', 'WCAG AA', 'Contrast and 44 px tap targets'],
-];
-const CODE = [3, 9, 4, 7, 1, 8];
-
-const at = (x, y, extra) => ({ position: 'absolute', left: x, top: y, ...extra });
-
-// ── Invite-only accounts ─────────────────────────────────────────────────────
-function Invites({ t }) {
-  const pulse = t >= 16 && t < 20.6 ? Math.sin((t - 16) * 2.4) * 0.5 + 0.5 : 0;
+// ── Invitations ──────────────────────────────────────────────────────────────
+const PENDING = [['Farah Fenwick', 'farah.fenwick@nhs.example'], ['Ravi Singh', 'ravi.singh@nhs.example']];
+const ACCEPTED = [['Harleen Kaur', 'harleen.kaur@nhs.example'], ['Jonah Bekele', 'jonah.bekele@nhs.example'], ['Dr S. Lindqvist', 's.lindqvist@nhs.example'], ['Dr P. Naylor', 'p.naylor@nhs.example']];
+function Field({ x = 0, y, w = COL - 48, label, text, icon }) {
   return (
-    <>
-      <div style={at(CX, TOP_TITLE, { width: COL })}><SectionTitle text="Invite-only accounts" right="No public sign-up page" /></div>
-      <div style={at(CX, TOP_Y, { width: COL, borderTop: `1px solid ${C.line}` })} />
-      {INVITES.map((iv, i) => (
-        <div key={iv.email} style={at(CX, TOP_Y + i * INV_ROW, { width: COL })}>
-          <QuietRow height={INV_ROW} lead={<Avatar name={iv.name} />} title={iv.email} sub={iv.sub} trail={<Pill text="Joined" tone="success" />} />
+    <div style={at(24 + x, y, { width: w })}>
+      <div style={{ fontSize: 14.5, color: C.inkSoft, height: 24 }}>{label}</div>
+      <div style={{ height: 44, border: `1px solid ${C.field}`, borderRadius: 4, display: 'flex', alignItems: 'center', padding: '0 14px', fontSize: 15.5, color: C.ink }}>
+        {text}{icon && <span style={{ marginLeft: 'auto' }}><Icon name={icon} size={16} color={C.ink} /></span>}
+      </div>
+    </div>
+  );
+}
+function PersonRow({ n, mail, y, joined }) {
+  return (
+    <div style={at(24, y, { width: COL - 48, height: 60, border: `1px solid ${C.line}`, borderRadius: 4, display: 'flex', alignItems: 'center', gap: 10, padding: '0 14px' })}>
+      <div style={{ flex: 1, lineHeight: 1.35 }}><div style={{ fontSize: 15.5, color: C.ink }}>{n}</div><div style={{ fontSize: 14, color: C.inkSoft }}>{mail}</div></div>
+      <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14.5, color: C.inkSoft, marginRight: joined ? 0 : 8 }}><Icon name="check" size={14} color={C.success} sw={2.2} />{joined ? 'Accepted' : 'Delivered'}</span>
+      {!joined && ['Resend', 'Delete'].map((l) => <span key={l} style={btnOutline(false, { height: 32, fontSize: 14.5, padding: '0 12px' })}>{l}</span>)}
+    </div>
+  );
+}
+function InvitationsScreen() {
+  const half = (COL - 48 - 16) / 2;
+  const title = (text, y = 20) => <div style={at(24, y, { fontSize: 17, fontWeight: 600, color: C.ink })}>{text}</div>;
+  return (
+    <div style={{ position: 'absolute', inset: 0, background: C.ground }}>
+      <Sidebar active="Invitations" />
+      <TopBar title="Invitations" />
+      <div style={at(CX, 88, card({ width: COL, height: 738 }))}>
+        {title('Issue invitation')}
+        <div style={at(24, 54, { fontSize: 14.5, color: C.inkSoft })}>Invite type</div>
+        <div style={at(24, 78, { display: 'flex', gap: 8 })}>
+          {['Trainee', 'College Tutor', 'TPD', 'Programme coordinator'].map((c, i) => <FilterChip key={c} text={c} on={i === 0} />)}
         </div>
-      ))}
-      <div style={at(CX, TOP_Y + 2 * INV_ROW, { width: COL, background: pulse > 0 ? `rgba(200,30,30,${0.08 * pulse})` : 'transparent' })}>
-        <QuietRow
-          height={INV_ROW}
-          lead={<div style={{ width: 32, height: 32, borderRadius: 16, border: `1.5px solid ${C.error}`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="x" size={14} color={C.error} sw={2.2} /></div>}
-          title="Direct sign-up attempt"
-          sub="No invitation · refused by the server"
-          trail={<Pill text="Rejected" tone="error" style={{ transform: `scale(${1 + 0.06 * pulse})` }} />}
-        />
+        <Field y={128} w={half} label="Name" /><Field x={half + 16} y={128} w={half} label="Email address" />
+        <Field y={206} label="Trainee type" text="New starter" icon="down" />
+        <Field y={284} label="Specialty" text="Anaesthetics" icon="down" />
+        <Field y={362} label="Additional specialty" text="Not applicable" icon="down" />
+        <Field y={440} label="Grade" text="ST4" icon="down" />
+        <Field y={518} label="Start date" text="5 Aug 2026" icon="calendar" />
+        <div style={at(24, 614, btnPrimary(false, { width: COL - 48 }))}>Issue invitation</div>
+        <div style={at(24, 670, btnOutline(false, { width: COL - 48 }))}>Add without inviting</div>
       </div>
-      <div style={at(CX + 8, TOP_Y + 3 * INV_ROW + 20, { width: COL - 16, fontSize: 14.5, color: C.inkSoft, lineHeight: 1.45 })}>
-        Enforcement is server-side, not cosmetic: an account exists only once an invitation is accepted.
+      <div style={at(RX, 88, card({ width: COL, height: 530 }))}>
+        {title('Pending')}
+        {PENDING.map(([n, m], i) => <PersonRow key={n} n={n} mail={m} y={56 + i * 68} />)}
+        <div style={at(24, 204, { width: COL - 48, borderTop: `1px solid ${C.line}` })} />
+        {title('Accepted', 220)}
+        {ACCEPTED.map(([n, m], i) => <PersonRow key={n} n={n} mail={m} y={256 + i * 66} joined />)}
       </div>
-    </>
-  );
-}
-
-// ── Two-factor sign-in panel ─────────────────────────────────────────────────
-function TwoFactor({ t }) {
-  const nd = Math.floor(Easing.easeOutCubic(clamp((t - 24.5) / 1.6, 0, 1)) * 6);
-  const pressed = t >= 27.3 && t < 27.55;
-  const done = Easing.easeOutCubic(clamp((t - 27.6) / 0.4, 0, 1));
-  const left = 1 - ((t * 0.6) % 1);
-  return (
-    <>
-      <div style={at(RX, TOP_TITLE, { width: COL })}><SectionTitle text="Two-factor authentication" right="Required on every account" /></div>
-      <div style={at(RX, TOP_Y, card({ width: COL, height: CARD_H, padding: '20px 24px' }))}>
-        <div style={{ fontSize: 16, fontWeight: 600, color: C.ink }}>Enter your sign-in code</div>
-        <div style={{ fontSize: 14.5, color: C.inkSoft, marginTop: 4 }}>The 6-digit code from your authenticator app</div>
-        <div style={{ display: 'flex', gap: 12, marginTop: 18 }}>
-          {CODE.map((d, i) => {
-            const focus = i === nd && nd < 6 && t >= 24 && t < 27.4;
-            return (
-              <div key={i} style={{ width: 52, height: 60, borderRadius: 8, border: focus ? `2px solid ${C.navy}` : `1px solid ${C.field}`, background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 26, fontWeight: 500, color: C.ink, fontVariantNumeric: 'tabular-nums' }}>{i < nd ? d : ''}</div>
-            );
-          })}
-          <div style={{ marginLeft: 'auto', alignSelf: 'center', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 8 }}>
-            <div style={{ width: 120, height: 6, borderRadius: 3, background: C.line, overflow: 'hidden' }}>
-              <div style={{ width: `${left * 100}%`, height: '100%', borderRadius: 3, background: C.navy }} />
-            </div>
-            <span style={{ fontSize: 14, color: C.inkSoft }}>Code changes every 30 s</span>
-          </div>
-        </div>
-      </div>
-      <div style={at(VERIFY.x, VERIFY.y, btnPrimary(pressed, { width: VERIFY.w }))}>Verify</div>
-      <div style={at(RX + 24, VERIFY.y + VERIFY.h + 14, { display: 'flex', alignItems: 'center', gap: 8, fontSize: 14.5, color: C.success, fontWeight: 500, opacity: done })}>
-        <Icon name="check" size={16} color={C.success} sw={2.2} />Code accepted · signed in
-      </div>
-    </>
-  );
-}
-
-// ── Audit log ────────────────────────────────────────────────────────────────
-function AuditLog({ t }) {
-  const cols = { time: 8, change: 96, detail: 330, who: 1180 };
-  const rowIn = (i) => Easing.easeOutCubic(clamp((t - 32.0 - i * 0.18) / 0.5, 0, 1));
-  return (
-    <>
-      <div style={at(CX, AU_TITLE, { width: CW })}><SectionTitle text="Audit log" arrow right="9 record types · every change recorded · today, 6 Jul 2026" /></div>
-      <div style={at(CX, AU_HEAD, { width: CW, height: AU_Y - AU_HEAD, borderTop: `1px solid ${C.line}`, borderBottom: `1px solid ${C.line}`, fontSize: 14.5, color: C.inkSoft })}>
-        {[['Time', cols.time], ['Change', cols.change], ['Details', cols.detail], ['By', cols.who]].map(([h, x]) => <span key={h} style={at(x, 10)}>{h}</span>)}
-      </div>
-      {AUDIT.map(([time, ev, detail], i) => {
-        const e = rowIn(i);
-        return (
-          <div key={time} style={at(CX, AU_Y + i * AU_ROW, { width: CW, height: AU_ROW, borderBottom: `1px solid ${C.line}`, opacity: e, transform: `translateY(${(1 - e) * 10}px)` })}>
-            <span style={at(cols.time, 15, { fontSize: 15, color: C.inkSoft, fontVariantNumeric: 'tabular-nums' })}>{time}</span>
-            <span style={at(cols.change, 15, { fontSize: 15, fontWeight: 600, color: C.ink })}>{ev}</span>
-            <span style={at(cols.detail, 15, { fontSize: 15, color: C.ink, whiteSpace: 'nowrap' })}>{detail}</span>
-            <div style={at(cols.who, 10, { display: 'flex', alignItems: 'center', gap: 10 })}>
-              <Avatar name="Dr E. Marsh" size={32} i={1} />
-              <span style={{ fontSize: 15, color: C.ink }}>Dr E. Marsh</span>
-            </div>
-          </div>
-        );
-      })}
-    </>
-  );
-}
-
-// ── Safeguards ───────────────────────────────────────────────────────────────
-function Safeguards({ t }) {
-  const w = CW / 4;
-  return (
-    <div style={at(CX, SG_Y, { width: CW, display: 'flex', borderTop: `1px solid ${C.line}`, paddingTop: 20 })}>
-      {SAFEGUARDS.map(([ic, l, d], i) => {
-        const e = Easing.easeOutCubic(clamp((t - 39.8 - i * 0.25) / 0.5, 0, 1));
-        return (
-          <div key={l} style={{ width: w, display: 'flex', gap: 12, alignItems: 'flex-start', padding: i ? '0 0 0 20px' : '0 20px 0 8px', borderLeft: i ? `1px solid ${C.line}` : 'none', opacity: 0.35 + 0.65 * e }}>
-            <div style={{ marginTop: 2 }}><Icon name={ic} size={20} color={C.navy} /></div>
-            <div style={{ lineHeight: 1.35 }}>
-              <div style={{ fontSize: 15, fontWeight: 600, color: C.ink }}>{l}</div>
-              <div style={{ fontSize: 14.5, color: C.inkSoft }}>{d}</div>
-            </div>
-          </div>
-        );
-      })}
     </div>
   );
 }
 
-function SecurityScreen({ t }) {
+// ── The sign-in code ─────────────────────────────────────────────────────────
+function SignInScreen({ t }) {
+  const code = '394718'.slice(0, Math.floor(clamp((t - 23.8) / 2.0, 0, 1) * 6));
   return (
-    <div style={{ position: 'absolute', inset: 0, background: '#fff' }}>
-      <Sidebar active="Help & support" />
-      <TopBar title="Security and governance" right={<span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><Icon name="shield" size={16} color={C.inkSoft} />DTAC responses drafted</span>} />
-      <Invites t={t} />
-      <TwoFactor t={t} />
-      <AuditLog t={t} />
-      <Safeguards t={t} />
+    <div style={{ position: 'absolute', inset: 0, background: C.ground }}>
+      <div style={at(SI.x, SI.y, card({ width: SI.w, height: SI.h }))}>
+        <div style={at(0, 44, { width: SI.w, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12 })}>
+          <Tile size={36} fs={20} /><span style={{ fontSize: 28, fontWeight: 600, color: C.ink, letterSpacing: '-0.01em' }}>adept</span>
+        </div>
+        <div style={at(40, 116, { width: SI.w - 80, fontSize: 15.5, color: C.ink, lineHeight: 1.4 })}>Enter the 6-digit code from your authenticator app.</div>
+        <div style={at(40, 172, { fontSize: 14.5, color: C.inkSoft })}>Authenticator code</div>
+        <div style={at(40, 196, { width: SI.w - 80, height: 46, border: `${t < T.verify ? 2 : 1}px solid ${t < T.verify ? C.navy : C.field}`, borderRadius: 4, display: 'flex', alignItems: 'center', padding: '0 14px', fontSize: 18, color: C.ink, fontVariantNumeric: 'tabular-nums' })}>{code}</div>
+        <div style={at(40, 260, btnPrimary(pressed(t, T.verify), { width: SI.w - 80 }))}>Verify</div>
+        <div style={at(40, 326, { width: SI.w - 80, display: 'flex', justifyContent: 'space-between', fontSize: 15, fontWeight: 500, color: C.navy })}><span>Back</span><span>Can't get a code?</span></div>
+      </div>
+    </div>
+  );
+}
+
+// ── A trainee's change history ───────────────────────────────────────────────
+const HISTORY = [
+  '2026-10-14 14:32  ARCP outcome recorded, by e.marsh@nhs.example',
+  '2026-10-02 09:15  Working pattern changed to 80%, by e.marsh@nhs.example',
+  '2026-07-06 11:40  Allocated to Caldermere General, by e.marsh@nhs.example',
+  '2026-07-06 11:38  Next ARCP date set, by r.lowe@nhs.example',
+];
+function HistoryScreen({ t }) {
+  const o = ease(t, T.load + 0.4);
+  const open = 132 * o;
+  const lw = 420, dw = CW - lw - GAP;
+  const rows = [['GMC number', '7612345'], ['Email', 'j.bekele@nhs.example'], ['Region', 'Northdale Deanery'], ['National post number', 'NDL/ANA/0412'], ['Training programme', 'Anaesthetics'], ['Training start', '4 Aug 2021']];
+  const row = (k, v, y) => (
+    <div key={k} style={at(24, y, { width: dw - 48, height: 52, borderTop: `1px solid ${C.line}`, display: 'flex', alignItems: 'center', fontSize: 15 })}>
+      <span style={{ color: C.inkSoft }}>{k}</span><span style={{ marginLeft: 'auto', color: C.ink }}>{v}</span>
+    </div>
+  );
+  return (
+    <div style={{ position: 'absolute', inset: 0, background: C.ground }}>
+      <Sidebar active="Trainees" />
+      <TopBar title="Jonah Bekele" back />
+      <div style={at(CX, 88, card({ width: lw, height: 336 }))}>
+        <div style={at(24, 22, { fontSize: 17, fontWeight: 600, color: C.ink })}>Rotations</div>
+        {[['Caldermere General', 'Aug 2026 – Feb 2027 · ST6', 'Current'], ['Ellerbeck Royal Infirmary', 'Feb 2026 – Aug 2026 · ST5', 'Past'], ['Netherfield & District', 'Aug 2025 – Feb 2026 · ST5', 'Past']].map(([n, d, st], i) => (
+          <div key={n} style={at(24, 62 + i * 86, { width: lw - 48, height: 86, borderTop: `1px solid ${C.line}`, display: 'flex', alignItems: 'center' })}>
+            <div style={{ flex: 1, lineHeight: 1.45 }}><div style={{ fontSize: 15.5, fontWeight: 600, color: C.ink }}>{n}</div><div style={{ fontSize: 14.5, color: C.inkSoft }}>{d}</div></div>
+            <Pill text={st} />
+          </div>
+        ))}
+      </div>
+      <div style={at(CX + lw + GAP, 88, card({ width: dw, height: 62 + 7 * 52 + open }))}>
+        <div style={at(24, 22, { fontSize: 17, fontWeight: 600, color: C.ink })}>Trainee details</div>
+        {row('Change history', <span style={btnOutline(pressed(t, T.load), { height: 34, width: 116, fontSize: 14, padding: 0 })}>Load history</span>, 62)}
+        {o > 0.01 && (
+          <div style={at(24, 114, { width: dw - 48, opacity: o, border: `1px solid ${C.line}`, borderRadius: 4, padding: '10px 14px', fontSize: 15, color: C.ink, lineHeight: 1.65, whiteSpace: 'pre' })}>{HISTORY.join('\n')}</div>
+        )}
+        {rows.map(([k, v], i) => row(k, v, 114 + open + i * 52))}
+      </div>
+    </div>
+  );
+}
+
+// ── The facts, as the website gives them ─────────────────────────────────────
+const FACTS = [
+  ['Where data is held', 'Training records in the EU. Uploaded files and server functions in London.'],
+  ['Encryption', 'In transit and at rest.'],
+  ['Access', 'People see only what their role and region allow.'],
+  ['Backups', 'Any point in the last 7 days, and weekly backups kept for 14 weeks.'],
+  ['Patient data', 'None. Adept is not a clinical system.'],
+];
+function Facts() {
+  return (
+    <div style={{ position: 'absolute', inset: 0, background: C.ground }}>
+      <div style={at(300, 170, { width: 1100 })}>
+        <div style={{ fontSize: 34, fontWeight: 600, color: C.ink, marginBottom: 28 }}>Security</div>
+        {FACTS.map(([k, v]) => (
+          <div key={k} style={{ display: 'flex', alignItems: 'center', minHeight: 92, borderTop: `1px solid ${C.line}`, fontSize: 21, color: C.ink }}>
+            <span style={{ width: 300, fontWeight: 600 }}>{k}</span><span style={{ flex: 1 }}>{v}</span>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
 
 function Film({ showCaptions }) {
   const t = useTime();
+  const layer = (from, el) => { const o = ease(t, from); return o > 0.01 && <div style={{ position: 'absolute', inset: 0, opacity: o }}>{el}</div>; };
   return (
     <FilmRoot t={t}>
       <Camera t={t} cam={CAM}>
-        <AppWindow><SecurityScreen t={t} /></AppWindow>
+        <AppWindow>
+          <InvitationsScreen />
+          {layer(T.signIn, <SignInScreen t={t} />)}
+          {layer(T.history, <HistoryScreen t={t} />)}
+          {layer(T.facts, <Facts />)}
+        </AppWindow>
         <Cursor t={t} path={CURSOR} clicks={CLICKS} />
       </Camera>
       <Captions t={t} list={CAPTIONS} show={showCaptions} />
-      <TitleCard t={t} heading="Governed by design" kicker="Product tour · security and governance" />
+      <TitleCard t={t} heading="Security" kicker="Product tour · 8 of 11" />
       <EndCard t={t} inAt={50} />
     </FilmRoot>
   );

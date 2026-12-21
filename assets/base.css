@@ -64,3 +64,5 @@ footer .ce{grid-column:11/13;justify-self:end}
 footer .ce img{width:88px;height:auto}
 footer .legal{grid-column:1/-1;border-top:1px solid var(--rule-soft);padding-top:20px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px}
 @media (max-width:900px){footer .about{grid-column:1/-1}footer nav{grid-column:span 6}footer .ce{grid-column:1/-1;justify-self:start}}
+/* A 44px row for each footer link on a phone */
+@media (max-width:900px){footer nav{gap:0}footer nav a{padding:11px 0}}

@@ -1,29 +1,28 @@
 // Adept walkthrough — Chapter 2: "Allocating trainees to trusts" (68s)
 // Scene code for the animations.jsx engine. Exposes window.AdeptAllocateVideo.
-// Redrawn 7 Oct 2026 for the app's redesign: the trust page is a banner in the
-// trust's colour, Manage allocations full width beside it, a period switcher
-// over roster tiles sorted by surname, and the Trust details panel (Capacity,
-// Slots allocated, Head count, Total WTE). Uses the shared kit.
+// Redrawn 21 Dec 2026 to match the app: the trust's name with its colour
+// swatch, the action buttons beside it, a rotation switcher over the roster
+// (by surname) and the Trust details card. Uses the shared kit.
 /* global React */
 (() => {
 const { Stage, useTime, Easing, clamp } = window;
 const {
   C, WIN, SB_W, TB_H, PAD, kf, Flip, Icon, Sidebar, TopBar, FilmRoot, Camera, AppWindow, Cursor, Captions,
   TitleCard, EndCard, Pill, SectionTitle, Avatar, Square, PeriodSwitcher, ViewToggle, Tick, card,
-  btnPrimary, btnOutline, trustColour,
+  btnPrimary, btnOutline, Swatch,
 } = window.AdeptKit;
 
 // ── Layout (window coordinates; film = window + WIN.x / WIN.y) ──────────────
 const CX = SB_W + PAD;                    // content left (272)
 const CW = WIN.w - SB_W - 2 * PAD;        // content width (1404)
-const RW = 320;                           // right column (actions + panels)
+const RW = 340;                           // right column (actions + panels)
 const RX = CX + CW - RW;                  // 1356
 const LW = CW - RW - 24;                  // left column (1060)
-const BAN_Y = 88, BAN_H = 92;
-const SW_Y = 276;                         // period switcher row
-const TILE_Y = 336, TILE_H = 128, TILE_STEP = 140, COLS = 5, TGAP = 13;
+const BAN_Y = 88, BAN_H = 96;
+const SW_Y = 208;                         // rotation switcher row
+const TILE_Y = 272, TILE_H = 128, TILE_STEP = 140, COLS = 5, TGAP = 13;
 const TILE_W = (LW - (COLS - 1) * TGAP) / COLS;
-const SHEET_TOP = 330;
+const SHEET_TOP = 404;
 const SH_PAD = 28, SH_LW = Math.round((WIN.w - 2 * SH_PAD) * 0.4), SH_GAP = 32;
 const SH_RX = SH_PAD + SH_LW + SH_GAP;    // right list x inside the sheet
 const SH_RW = WIN.w - SH_PAD - SH_RX;
@@ -32,11 +31,13 @@ const TRUST = 'Caldermere General';
 
 // Film coordinates the cursor aims at (the arrow's tip is ~6,4 into the icon).
 const tip = (x, y) => ({ x: WIN.x + x - 6, y: WIN.y + y - 4 });
-const MANAGE = tip(RX + RW / 2, BAN_Y + 22);
+const BW = (RW - 8) / 2;                  // the two buttons on the top row
+const MANAGE = tip(RX + BW / 2, BAN_Y + 22);
 const TICK0 = tip(SH_RX + 21, LIST_Y + SROW / 2);
 const TICK1 = tip(SH_RX + 21, LIST_Y + SROW + SROW / 2);
-const ALLOC = tip(WIN.w - SH_PAD - 68, LIST_Y + 5 * SROW + 42);
-const NEXT = tip(CX + 40 + 130 + 20, SW_Y + 20);
+const FOOT_Y = LIST_Y + 5 * SROW + 20, FOOT_W = (WIN.w - 2 * SH_PAD - 24) / 5;
+const ALLOC = tip(WIN.w - SH_PAD - FOOT_W, FOOT_Y + 22);
+const NEXT = tip(CX + 44 + 130 + 22, SW_Y + 22);
 
 // ── Data ─────────────────────────────────────────────────────────────────────
 // Roster for Aug 2026, sorted by surname (the app's order). wte < 1 is LTFT.
@@ -46,6 +47,8 @@ const AUG = [
   ['Pervez Iqbal', 'ST5'], ['Harleen Kaur', 'ST4', 0.6], ['Isaac Lowe', 'CT2'], ['David Marsh', 'CT3'],
   ['Priya Nair', 'ST7'], ['Ben Oduya', 'CT1'], ['Sam Pearce', 'ST5'], ['Ruth Quinn', 'CT2'],
   ['Amir Rahman', 'ST4'], ['Holly Shaw', 'CT1'], ['Ella Thornton', 'ST6'], ['Tom Whitfield', 'ST7'],
+  ['Hugo Wicks', 'CT2', 0.6], ['Nia Williams', 'ST4'], ['Joel Winter', 'ST5'], ['Asha Wren', 'CT3', 0.6], ['Leo Young', 'CT1'],
+  ['Rosa Yates', 'ST6', 0.6], ['Imran Yusuf', 'CT2'], ['Beth Zane', 'ST4', 0.6], ['Kai Zeller', 'CT3'], ['Mei Zhang', 'ST5', 0.6],
 ];
 const NEW = { 'Ada Okafor': ['Ada Okafor', 'CT2'], 'Ravi Singh': ['Ravi Singh', 'ST4', 0.6] };
 const surname = (n) => n.split(' ').slice(-1)[0];
@@ -55,7 +58,9 @@ const FEB = [
   ['Grace Ellison', 'ST6'], ['Farah Fenwick', 'CT2'], ['Lucy Hughes', 'ST7'], ['Harleen Kaur', 'ST4', 0.6],
   ['Isaac Lowe', 'CT2'], ['Ada Okafor', 'CT2'], ['Sam Pearce', 'ST5'], ['Ruth Quinn', 'CT2'],
   ['Amir Rahman', 'ST5'], ['Holly Shaw', 'CT1'], ['Ravi Singh', 'ST4', 0.6], ['Ella Thornton', 'ST6'],
-  ['Kit Vaughan', 'CT1'], ['Nia Williams', 'ST4'], ['Leo Young', 'CT1'], ['Mei Zhang', 'ST5'],
+  ['Kit Vaughan', 'CT1'], ['Hugo Wicks', 'CT2', 0.6], ['Nia Williams', 'ST4'], ['Joel Winter', 'ST5'],
+  ['Asha Wren', 'CT3', 0.6], ['Leo Young', 'CT1'], ['Rosa Yates', 'ST6', 0.8], ['Imran Yusuf', 'CT2'], ['Beth Zane', 'ST4'],
+  ['Kai Zeller', 'CT3'], ['Luca Zeni', 'CT1'], ['Mei Zhang', 'ST5'], ['Ola Zidane', 'CT1'],
 ];
 const ALREADY = [['Chidi Adeyemi', 'CT2'], ['Jonah Bekele', 'ST5', 0.8], ['Eilis Brennan', 'CT1']];
 const AVAILABLE = [['Ada Okafor', 'CT2'], ['Ravi Singh', 'ST4', 0.6], ['Michael Doyle', 'CT1'], ['Sanjay Patel', 'CT3'], ['Lena Novak', 'ST6']];
@@ -64,26 +69,25 @@ const AVAILABLE = [['Ada Okafor', 'CT2'], ['Ravi Singh', 'ST4', 0.6], ['Michael 
 const SEL0 = 24.5, SEL1 = 27.5, ALLOC_AT = 33.2, CLOSE_AT = 34.2, NEXT_AT = 45.0, SWITCH_AT = 45.2;
 const CLICKS = [17.0, SEL0, SEL1, ALLOC_AT, NEXT_AT];
 const CAPTIONS = [
-  [6.6, 12.8, 'Open a trust — its roster and capacity for the period.'],
-  [13.6, 17.2, 'Allocating takes one sheet, not a spreadsheet.'],
-  [19.2, 25.6, 'Who’s already here, and who’s available.'],
-  [26.4, 32.4, 'Tap to select — an LTFT trainee counts at their WTE.'],
-  [35.4, 41.6, 'Capacity, head count and WTE update instantly.'],
-  [43.5, 49.5, 'Future rotations plan the same way — change the period.'],
-  [51.5, 57.2, 'Every trust, every period, correctly counted.'],
+  [6.6, 12.8, 'A trust’s page lists everyone there this rotation.'],
+  [13.6, 17.2, 'Manage allocations is where you add people.'],
+  [19.2, 25.6, 'Tick the trainees you want to place here.'],
+  [26.4, 32.4, 'The count goes up as you choose.'],
+  [35.4, 41.6, 'Save, and the trust’s figures change to match.'],
+  [43.5, 49.5, 'Future rotations are planned on the same page.'],
 ];
 const CAM = [
   { t: 0.0, x: 960, y: 540, z: 1 },
   { t: 6.2, x: 960, y: 540, z: 1 },
   { t: 13.4, x: 960, y: 520, z: 1.05 },
-  { t: 14.8, x: 1290, y: 330, z: 1.34 },
-  { t: 17.2, x: 1290, y: 334, z: 1.34 },
+  { t: 14.8, x: 1084, y: 450, z: 1.3 },
+  { t: 17.2, x: 1084, y: 454, z: 1.3 },
   { t: 18.8, x: 960, y: 690, z: 1.12 },
   { t: 32.8, x: 960, y: 694, z: 1.12 },
-  { t: 35.0, x: 1084, y: 596, z: 1.2 },
-  { t: 41.4, x: 1084, y: 600, z: 1.2 },
-  { t: 43.2, x: 1000, y: 520, z: 1.22 },
-  { t: 49.4, x: 1004, y: 524, z: 1.22 },
+  { t: 35.0, x: 1040, y: 500, z: 1.2 },
+  { t: 41.4, x: 1040, y: 504, z: 1.2 },
+  { t: 43.2, x: 1000, y: 490, z: 1.18 },
+  { t: 49.4, x: 1004, y: 494, z: 1.18 },
   { t: 51.4, x: 960, y: 540, z: 1.04 },
   { t: 57.8, x: 960, y: 540, z: 1.02 },
   { t: 68, x: 960, y: 540, z: 1.02 },
@@ -112,7 +116,7 @@ function stateAt(t) {
   const states = [
     { at: -99, period: 'Aug 2026', alloc: '28', head: '30', wte: '27.4' },
     { at: CLOSE_AT, period: 'Aug 2026', alloc: '30', head: '32', wte: '29.0' },
-    { at: SWITCH_AT, period: 'Feb 2027', alloc: '25', head: '27', wte: '24.6' },
+    { at: SWITCH_AT, period: 'Feb 2027', alloc: '28', head: '29', wte: '27.0' },
   ];
   let cur = states[0], prev = states[0];
   for (const s of states) if (t >= s.at) { prev = cur; cur = s; }
@@ -126,7 +130,7 @@ const pct = (w) => `${Math.round(w * 100)}%`;
 function Tile({ tr, x, y, o = 1, s = 1, hl = 0 }) {
   const [name, grade, wte] = tr;
   return (
-    <div style={at(x, y, { width: TILE_W, height: TILE_H, border: `1px solid ${hl > 0.01 ? C.success : C.line}`, borderRadius: 8, background: hl > 0.01 ? `rgba(4,120,87,${0.08 * hl})` : '#fff', display: 'flex', flexDirection: 'column', alignItems: 'center', paddingTop: 12, opacity: o, transform: `scale(${s})` })}>
+    <div style={at(x, y, { width: TILE_W, height: TILE_H, border: `1px solid ${hl > 0.01 ? C.success : C.line}`, borderRadius: 4, background: hl > 0.01 ? `rgba(4,120,87,${0.08 * hl})` : '#fff', display: 'flex', flexDirection: 'column', alignItems: 'center', paddingTop: 12, opacity: o, transform: `scale(${s})` })}>
       <Avatar name={name} size={48} />
       <div style={{ fontSize: 15, color: C.ink, marginTop: 8, whiteSpace: 'nowrap' }}>{name}</div>
       <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
@@ -158,23 +162,22 @@ function DetailsPanel({ t }) {
   const { cur, prev, p } = stateAt(t);
   const pulse = t >= CLOSE_AT && t < 41.4 ? Math.max(0, Math.sin((t - CLOSE_AT) * 2.4)) : 0;
   const fig = (label, from, to, i) => (
-    <div style={at(24 + (i % 2) * 136, 132 + Math.floor(i / 2) * 68, { lineHeight: 1.2 })}>
+    <div style={at(24 + (i % 2) * 146, 132 + Math.floor(i / 2) * 68, { lineHeight: 1.2 })}>
       <div style={{ fontSize: 15, color: C.inkSoft }}>{label}</div>
       <Flip from={from} to={to} p={p} style={{ fontSize: 28, fontWeight: 500, color: C.navy, fontVariantNumeric: 'tabular-nums', marginTop: 2, transform: from !== to && pulse > 0 ? `scale(${1 + 0.05 * pulse})` : 'none', transformOrigin: 'left center' }} />
     </div>
   );
   return (
-    <div style={at(RX, SW_Y, card({ width: RW, height: 330 }))}>
-      <div style={at(24, 26, { fontSize: 17, fontWeight: 600, color: C.ink })}>Trust details</div>
-      <div style={at(RW - 146, 10, { display: 'flex', alignItems: 'center', gap: 8, height: 32, padding: '0 12px', borderRadius: 8, background: C.soft, fontSize: 15, color: C.ink })}><Icon name="edit" size={14} color={C.ink} />Edit capacity</div>
+    <div style={at(RX, SW_Y, card({ width: RW, height: 280 }))}>
+      <div style={at(24, 21, { fontSize: 17, fontWeight: 600, color: C.ink })}>Trust details</div>
+      <div style={at(RW - 24 - 136, 16, btnOutline(false, { height: 32, width: 136, padding: 0, gap: 8, fontSize: 14.5 }))}><Icon name="edit" size={14} color={C.navy} />Edit capacity</div>
       <div style={at(24, 62, { width: RW - 48, borderTop: `1px solid ${C.line}` })} />
-      <div style={at(24, 78, { display: 'flex', width: RW - 48, fontSize: 15 })}><span style={{ color: C.inkSoft }}>College tutors</span><span style={{ marginLeft: 'auto', color: C.ink }}>Dr R. Lowe</span></div>
+      <div style={at(24, 78, { display: 'flex', width: RW - 48, fontSize: 15 })}><span style={{ color: C.inkSoft }}>College Tutors</span><span style={{ marginLeft: 'auto', color: C.ink }}>Dr R. Lowe</span></div>
       <div style={at(24, 112, { width: RW - 48, borderTop: `1px solid ${C.line}` })} />
       {fig('Capacity', '32', '32', 0)}
       {fig('Slots allocated', prev.alloc, cur.alloc, 1)}
       {fig('Head count', prev.head, cur.head, 2)}
       {fig('Total WTE', prev.wte, cur.wte, 3)}
-      <div style={at(24, 268, { width: RW - 48, borderTop: `1px solid ${C.line}`, paddingTop: 10, fontSize: 13.5, lineHeight: 1.35, color: C.inkSoft })}>Slot shares count by your region’s rule, so slots can differ from head count.</div>
     </div>
   );
 }
@@ -182,44 +185,41 @@ function TrustScreen({ t }) {
   const { cur, prev, p } = stateAt(t);
   const pressManage = t >= 17.0 && t < 17.3;
   const pressNext = t >= NEXT_AT && t < NEXT_AT + 0.25;
-  const col = trustColour(TRUST);
   return (
-    <div style={{ position: 'absolute', inset: 0, background: '#fff' }}>
+    <div style={{ position: 'absolute', inset: 0, background: C.ground }}>
       <Sidebar active="Trusts" />
       <div style={{ position: 'absolute', left: 0, top: TB_H, right: 0, bottom: 0, overflow: 'hidden' }}>
-        <div style={{ position: 'absolute', left: 0, top: -TB_H, right: 0, height: 1200 }}>
-          {/* Trust banner, tinted in the trust's own colour */}
-          <div style={at(CX, BAN_Y, { width: LW, height: BAN_H, borderRadius: 8, border: `1px solid ${col}66`, background: `${col}0F` })}>
-            <div style={at(16, 24)}><Square icon="back" size={44} /></div>
-            <div style={at(LW - 60, 24)}><Square icon="next" size={44} /></div>
-            <div style={{ position: 'absolute', left: 80, right: 80, top: 14, textAlign: 'center' }}>
-              <div style={{ fontSize: 28, fontWeight: 500, color: C.ink }}>{TRUST}</div>
-              <div style={{ fontSize: 15, color: C.inkSoft, marginTop: 4 }}>Caldermere General Hospital, St Bede’s Wing</div>
+        <div style={{ position: 'absolute', left: 0, top: -TB_H, right: 0, height: 1400 }}>
+          {/* The trust, its hospitals, and the trusts either side */}
+          <div style={at(CX, BAN_Y, { width: LW, height: BAN_H })}>
+            <div style={at(16, 12)}><Square icon="back" /></div>
+            <div style={at(LW - 60, 12)}><Square icon="next" /></div>
+            <div style={{ position: 'absolute', left: 80, right: 80, top: 8, textAlign: 'center' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, fontSize: 26, fontWeight: 500, color: C.ink }}><Swatch name={TRUST} size={14} />{TRUST}</div>
+              <div style={{ fontSize: 15, color: C.inkSoft, marginTop: 8 }}>Caldermere General Hospital, St Bede’s Wing</div>
             </div>
           </div>
-          {/* Actions: Manage allocations on its own row */}
-          <div style={at(RX, BAN_Y, btnPrimary(pressManage, { width: RW }))}><Icon name="people" size={18} color="#fff" />Manage allocations</div>
-          <div style={at(RX, BAN_Y + 52, btnOutline(false, { width: RW }))}><Icon name="plus" size={16} color={C.navy} />Add visiting trainee</div>
-          <div style={at(RX, BAN_Y + 104, btnOutline(false, { width: (RW - 8) / 2 }))}><Icon name="edit" size={16} color={C.navy} />Edit trust</div>
-          <div style={at(RX + (RW + 8) / 2, BAN_Y + 104, btnOutline(false, { width: (RW - 8) / 2 }))}><Icon name="x" size={16} color={C.navy} />Delete trust</div>
+          <div style={at(RX, BAN_Y, btnPrimary(pressManage, { width: BW, padding: 0 }))}>Manage allocations</div>
+          <div style={at(RX + BW + 8, BAN_Y, btnOutline(false, { width: BW, padding: 0 }))}>Add visiting trainee</div>
+          <div style={at(RX, BAN_Y + 52, btnOutline(false, { width: RW }))}><Icon name="edit" size={16} color={C.navy} />Edit trust</div>
           {/* Period switcher and the list / grid toggle */}
           <div style={at(CX, SW_Y)}>
-            <PeriodSwitcher label={<Flip from={prev.period} to={cur.period} p={p} style={{ fontSize: 18, fontWeight: 500 }} />} pressNext={pressNext} minW={130} />
+            <PeriodSwitcher label={<Flip from={prev.period} to={cur.period} p={p} style={{}} />} pressNext={pressNext} minW={130} />
           </div>
-          <div style={at(CX + LW - 82, SW_Y + 1)}><ViewToggle grid /></div>
+          <div style={at(CX + 44 + 130 + 44 + 12, SW_Y)}><ViewToggle grid /></div>
           <Roster t={t} />
           <DetailsPanel t={t} />
-          <div style={at(RX, SW_Y + 346, card({ width: RW, height: 132, padding: '22px 24px' }))}>
+          <div style={at(RX, SW_Y + 296, card({ width: RW, height: 132, padding: '22px 24px' }))}>
             <SectionTitle text="Modules offered" style={{ fontSize: 17 }} />
             <div style={{ borderTop: `1px solid ${C.line}`, marginTop: 12, paddingTop: 10, fontSize: 15, color: C.inkSoft, lineHeight: 1.35 }}>Cardiac, neuro, obstetrics, paediatrics and regional.</div>
           </div>
-          <div style={at(RX, SW_Y + 494, card({ width: RW, height: 108, padding: '22px 24px' }))}>
-            <SectionTitle text="Special interest areas" />
+          <div style={at(RX, SW_Y + 444, card({ width: RW, height: 108, padding: '22px 24px' }))}>
+            <SectionTitle text="Special interest areas" style={{ fontSize: 17 }} />
             <div style={{ borderTop: `1px solid ${C.line}`, marginTop: 12, paddingTop: 10, fontSize: 15, color: C.ink }}>Regional anaesthesia</div>
           </div>
         </div>
       </div>
-      <TopBar title="Hospital detail" back />
+      <TopBar title="Trust" back />
       <Sheet t={t} />
     </div>
   );
@@ -251,22 +251,21 @@ function Sheet({ t }) {
     <div style={{ position: 'absolute', inset: 0 }}>
       <div style={{ position: 'absolute', inset: 0, background: `rgba(19,39,63,${scrim})` }} />
       <div style={{ position: 'absolute', left: 0, top: off, width: WIN.w, height: WIN.h }}>
-        <div style={at(0, SHEET_TOP, { width: WIN.w, height: WIN.h - SHEET_TOP, background: '#fff', borderRadius: '16px 16px 0 0', boxShadow: '0 -12px 40px rgba(19,39,63,.18)' })} />
+        <div style={at(0, SHEET_TOP, { width: WIN.w, height: WIN.h - SHEET_TOP, background: '#fff', borderRadius: '4px 4px 0 0' })} />
         <div style={at(SH_PAD, SHEET_TOP + 22, { lineHeight: 1.3 })}>
-          <div style={{ fontSize: 20, fontWeight: 600, color: C.ink }}>Update allocations</div>
+          <div style={{ fontSize: 20, fontWeight: 600, color: C.ink }}>Manage allocations</div>
           <div style={{ fontSize: 15, color: C.inkSoft }}>{TRUST} · Aug 2026</div>
         </div>
         <div style={at(WIN.w - SH_PAD - 40, SHEET_TOP + 24)}><Square icon="x" /></div>
         <div style={at(0, SHEET_TOP + 84, { width: WIN.w, height: 48, background: C.soft, borderTop: `1px solid ${C.line}`, borderBottom: `1px solid ${C.line}`, display: 'flex', alignItems: 'center', gap: 28, padding: `0 ${SH_PAD}px`, fontSize: 15, color: C.inkSoft })}>
-          <span><b style={{ fontWeight: 600, color: C.ink, fontSize: 17 }}>28</b> allocated · <b style={{ fontWeight: 600, color: C.ink, fontSize: 17 }}>27.4</b> WTE</span>
+          <span><b style={{ fontWeight: 600, color: C.ink, fontSize: 17 }}>30</b> allocated · <b style={{ fontWeight: 600, color: C.ink, fontSize: 17 }}>27.4</b> WTE · 28 of 32 slots</span>
           {n > 0 && <span style={{ color: C.navy }}>+<b style={{ fontWeight: 600, fontSize: 17 }}>{n}</b> selected · <b style={{ fontWeight: 600, fontSize: 17 }}>{selWte}</b> WTE</span>}
         </div>
-        <div style={at(SH_PAD, LIST_Y - 32, { fontSize: 15, fontWeight: 500, color: C.inkSoft })}>Already at this trust (28)</div>
+        <div style={at(SH_PAD, LIST_Y - 32, { fontSize: 15, fontWeight: 500, color: C.inkSoft })}>Already at this trust</div>
         <div style={at(SH_PAD, LIST_Y, { width: SH_LW, borderTop: `1px solid ${C.line}` })} />
         {ALREADY.map((tr, i) => <SheetRow key={tr[0]} tr={tr} x={SH_PAD} y={LIST_Y + i * SROW} w={SH_LW} trail={<Icon name="more" size={20} color={C.inkSoft} sw={2.4} />} />)}
-        <div style={at(SH_PAD + 10, LIST_Y + 3 * SROW + 14, { fontSize: 15, color: C.inkSoft })}>and 25 more</div>
-        <div style={at(SH_PAD, LIST_Y + 3 * SROW + 52, btnOutline(false))}><Icon name="swap" size={16} color={C.navy} />Transfer trainees from previous period</div>
-        <div style={at(SH_RX, LIST_Y - 32, { fontSize: 15, fontWeight: 500, color: C.inkSoft })}>Available trainees (12)</div>
+        <div style={at(SH_PAD + 10, LIST_Y + 3 * SROW + 14, { fontSize: 15, color: C.inkSoft })}>and 27 more</div>
+        <div style={at(SH_RX, LIST_Y - 32, { fontSize: 15, fontWeight: 500, color: C.inkSoft })}>Available trainees</div>
         <div style={at(SH_RX, LIST_Y, { width: SH_RW, borderTop: `1px solid ${C.line}` })} />
         {AVAILABLE.map((tr, i) => {
           const selT = i === 0 ? SEL0 : i === 1 ? SEL1 : null;
@@ -278,9 +277,11 @@ function Sheet({ t }) {
               trail={<span style={{ fontSize: 15, color: C.inkSoft }}>Unallocated</span>} />
           );
         })}
-        <div style={at(WIN.w - SH_PAD - 246, LIST_Y + 5 * SROW + 20, { display: 'flex', gap: 10 })}>
-          <div style={btnOutline(false, { width: 100 })}>Cancel</div>
-          <div style={btnPrimary(pressAlloc, { width: 136, background: n ? C.navy : C.field })}>Allocate ({n})</div>
+        <div style={at(0, FOOT_Y - 12, { width: WIN.w, borderTop: `1px solid ${C.line}` })} />
+        <div style={at(SH_PAD, FOOT_Y, { display: 'flex', gap: 12 })}>
+          <div style={btnOutline(false, { width: FOOT_W })}>Cancel</div>
+          <div style={btnOutline(false, { width: 2 * FOOT_W })}>Same as last rotation</div>
+          <div style={btnPrimary(pressAlloc, { width: 2 * FOOT_W })}>Save changes</div>
         </div>
       </div>
     </div>
@@ -297,7 +298,7 @@ function Film({ showCaptions }) {
         <Cursor t={t} path={CURSOR} clicks={CLICKS} />
       </Camera>
       <Captions t={t} list={CAPTIONS} show={showCaptions} />
-      <TitleCard t={t} heading="Allocating trainees to trusts" kicker="Product tour · allocations" />
+      <TitleCard t={t} heading="Allocating trainees to trusts" kicker="Product tour · 2 of 11" />
       <EndCard t={t} inAt={58.5} />
     </FilmRoot>
   );

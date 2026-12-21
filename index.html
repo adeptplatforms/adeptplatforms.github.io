@@ -104,32 +104,18 @@ p,li{text-wrap:pretty}
 .founder .by b{color:var(--ink);font-weight:600}
 @media (max-width:900px){.founder blockquote,.founder .body{grid-column:1/-1}}
 
-/* the year */
-.year{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule);position:relative}
-.year::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--ink)}
-.year > li{position:relative}
-.year > li::before{content:"";position:absolute;left:-4px;top:48px;width:10px;height:10px;border-radius:50%;background:var(--ink)}
-.year > li{padding:40px 0;border-bottom:1px solid var(--rule)}
-.year .when{grid-column:1/4;padding-left:32px;font-weight:500;font-size:clamp(30px,3vw,44px);line-height:1;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
-.year .when small{display:block;margin-top:10px;font:500 13px var(--sans);letter-spacing:.01em;color:var(--muted);font-style:normal}
-.year .what{grid-column:4/9;padding-right:24px}
-.year h3{font-size:22px;font-weight:600;letter-spacing:-.015em;margin-bottom:8px}
-.year .what p{color:var(--text);max-width:52ch}
-.year .demo{grid-column:9/13}
-@media (max-width:900px){.year .when{grid-column:1/-1;margin-bottom:16px}.year .what{grid-column:1/-1;padding:0 0 0 32px}.year .demo{grid-column:1/-1;margin:20px 0 0 32px}}
-
-.mini{background:var(--paper);border:1px solid var(--rule);border-radius:4px;font-size:14px}
-.mini table{width:100%;border-collapse:collapse}
-.mini th{font-weight:500;color:var(--muted);text-align:left;font-size:13px;padding:10px 14px;border-bottom:1px solid var(--rule)}
-.mini td{padding:10px 14px;border-bottom:1px solid var(--rule-soft)}
-.mini tr:last-child td{border-bottom:0}
-.mini td.r,.mini th.r{text-align:right}
-.chip{display:inline-block;font-size:12.5px;font-weight:600;padding:2px 8px;border-radius:3px;border:1px solid currentColor}
-.ok{color:#1F6B3A}.warn{color:#9A4A06}.due{color:var(--navy)}
-.mini .line{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 14px;border-bottom:1px solid var(--rule-soft)}
-.mini .line:last-child{border-bottom:0}
-.mini .line span{color:var(--muted)}
-.mini .big{font-size:24px;font-weight:500;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
+/* screens */
+.shots{row-gap:48px}
+.shots figure{margin:0}
+.shots .wide{grid-column:1/-1}
+.shots .two{grid-column:1/8}
+.shots .one{grid-column:8/13}
+.shots a{display:block;border:1px solid var(--rule);border-radius:4px;overflow:hidden;background:var(--ground)}
+.shots img{display:block;width:100%;height:auto}
+.shots figcaption{margin-top:14px;color:var(--text);max-width:52ch}
+.shots figcaption b{color:var(--ink);font-weight:600}
+@media (max-width:900px){.shots .two,.shots .one{grid-column:1/-1}}
+@media (max-width:600px){.shots .wide a,.shots .two a{overflow-x:auto}.shots .wide img{width:860px;max-width:none}.shots .two img{width:680px;max-width:none}}
 
 /* reporting */
 .report{align-items:start}
@@ -160,10 +146,10 @@ p,li{text-wrap:pretty}
 
 /* free tools */
 .tools{background:var(--ink);color:#fff;border-radius:4px;padding:64px clamp(24px,5vw,64px);margin-top:136px}
-.tools .grid{align-items:end}
+.tools .grid{align-items:start}
 .tools h2{grid-column:1/7;font-weight:500;font-size:clamp(32px,3.4vw,48px);line-height:1.05;letter-spacing:-.03em}
 .tools p{grid-column:1/7;margin-top:18px;color:#C9D3E2;font-size:18px;max-width:52ch}
-.tools .res{grid-column:8/13;border-top:1px solid #36506F;padding-top:18px}
+.tools .res{grid-column:8/13;grid-row:1/3;border-top:1px solid #36506F;padding-top:18px}
 .tools .res small{display:block;color:#A9B8CC;font-size:14px}
 .tools .res strong{display:block;font-weight:500;letter-spacing:-.035em;font-size:clamp(38px,4.2vw,60px);line-height:1.05;margin:10px 0 8px;font-variant-numeric:tabular-nums}
 .tools .res span{color:#C9D3E2;font-size:14px}
@@ -172,7 +158,7 @@ p,li{text-wrap:pretty}
 .tools .btn-solid:hover{background:#E7ECF3}
 .tools .btn-line{border-color:#fff;color:#fff}
 .tools .btn-line:hover{background:#fff;color:var(--ink)}
-@media (max-width:900px){.tools h2,.tools p,.tools .res{grid-column:1/-1}.tools .res{margin-top:32px}}
+@media (max-width:900px){.tools h2,.tools p,.tools .res{grid-column:1/-1;grid-row:auto}.tools .res{margin-top:32px}}
 
 /* a director's year */
 .moments{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
@@ -183,7 +169,7 @@ p,li{text-wrap:pretty}
 .moments .was{grid-column:4/8;padding-right:24px;color:var(--muted)}
 .moments .now{grid-column:8/13}
 .moments .now span{color:var(--navy)}
-.moments .now a{display:inline-block;margin-top:6px;font-size:14px;font-weight:500;color:var(--navy)}
+.moments .now a{font-weight:500;color:var(--navy);white-space:nowrap}
 @media (max-width:900px){.moments h3,.moments .was,.moments .now{grid-column:1/-1}.moments .was{padding-right:0}}
 .voices{margin-top:56px;row-gap:40px}
 .voices figure{grid-column:span 6;margin:0;padding-top:24px;border-top:2px solid var(--ink);display:flex;flex-direction:column;gap:16px}
@@ -252,13 +238,12 @@ p,li{text-wrap:pretty}
     <div class="grid">
       <h1>Training programme management for the NHS.</h1>
       <div class="hero-side">
-        <p>Rotations, ARCPs, LTFT and CCT dates for postgraduate medical training, in one secure platform.</p>
+        <p>Rotations, ARCPs, LTFT and CCT dates for postgraduate medical training, in one place.</p>
         <div class="ctas">
           <a class="btn btn-solid" href="#contact">Request access</a>
-          <a class="btn btn-line" href="/cct-calculator/">Try the CCT calculator</a>
           <a class="tour" href="/video-1-dashboard.html"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.6v8.8L10.4 6z" fill="currentColor"/></svg>Watch a short tour</a>
         </div>
-        <p class="invited">Already invited? <a href="https://manage.adept-platforms.com">Sign in on the web</a> or <a href="https://play.google.com/store/apps/details?id=com.adeptplatforms.adept" rel="noopener">get it on Google Play</a>.<!-- TODO(iOS): when the unlisted App Store link is live, add: or <a href="APP_STORE_URL" rel="noopener">on the App Store</a> --></p>
+        <p class="invited">Already invited? <a href="https://manage.adept-platforms.com">Sign in</a>.</p>
       </div>
     </div>
 
@@ -288,7 +273,7 @@ p,li{text-wrap:pretty}
       <figcaption class="proof">
         <span>Live in Yorkshire and the Humber</span>
         <span>DSPT Standards Met</span>
-        <span>Built by an NHS anaesthetist</span>
+        <span>Made by an NHS consultant</span>
       </figcaption>
     </figure>
   </div>
@@ -298,138 +283,85 @@ p,li{text-wrap:pretty}
       <h2 id="why" class="visually-hidden" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Why we built adept</h2>
       <blockquote>Let&rsquo;s go back to treating doctors like people.</blockquote>
       <div class="body">
-        <p>Education leaders spend too much time looking at names on spreadsheets, inboxes and shared drives. The hours spent reconciling rotas, chasing forms and copying data between them are hours not spent on the people the programme exists for.</p>
-        <p>adept takes that administrative weight off educators, so trainees are met as names and faces, supported through every rotation, not managed as rows in a sheet.</p>
+        <p>People who run training spend too much of the week on spreadsheets, inboxes and shared drives. adept does that admin, so they can spend the time on their trainees.</p>
         <p class="by"><b>Omar Jundi</b>, founder. Consultant anaesthetist and intensivist, NHS Clinical Entrepreneur. <a href="https://www.linkedin.com/in/omar-jundi-475263273">LinkedIn</a></p>
       </div>
     </div>
   </section>
 
-  <section class="wrap" id="directors" aria-labelledby="directors-h">
+  <section class="wrap" id="product" aria-labelledby="product-h">
     <div class="sec-head grid">
-      <h2 id="directors-h">A programme director&rsquo;s year, before and with adept.</h2>
-      <p>The same jobs come round every rotation. This is what each one looks like now.</p>
+      <h2 id="product-h">What it looks like.</h2>
+      <p>Screens from adept, with invented trainees and trusts.</p>
     </div>
-    <ol class="moments">
-      <li class="grid">
-        <h3>Allocating the rotation</h3>
-        <p class="was"><span>Before</span>Names in one spreadsheet, trust places in another, and trainees&rsquo; preferences spread across emails.</p>
-        <p class="now"><span>With adept</span>Every trainee who needs a placement is on one board, with the trusts they asked for and why. Each trust&rsquo;s places fill as you choose, and you save the rotation once.</p>
-      </li>
-      <li class="grid">
-        <h3>Telling trusts in time</h3>
-        <p class="was"><span>Before</span>An arrivals list emailed to medical staffing, forwarded to the college tutor, each copy a little more out of date.</p>
-        <p class="now"><span>With adept</span>When you finalise, each college tutor sees who is arriving, from where and when. You see which trusts and trainees were told 12 weeks ahead and which are still due; tutors record the 8-week work schedule and 6-week rota beside it. <a href="/video-10-notices.html">Watch notices</a></p>
-      </li>
-      <li class="grid">
-        <h3>&ldquo;When do I finish?&rdquo;</h3>
-        <p class="was"><span>Before</span>A completion date recounted by hand after every change to working pattern or time out, then copied into every list that holds it.</p>
-        <p class="now"><span>With adept</span>Each trainee&rsquo;s end of training is counted to the day from their working pattern and time out, and recounted when either changes. A request to go less than full time arrives with its new end date, which you see before you approve. <a href="/video-9-requests.html">Watch requests</a></p>
-      </li>
-      <li class="grid">
-        <h3>ARCP season</h3>
-        <p class="was"><span>Before</span>Forms in one place, evidence in another, and the outcome typed into more than one record.</p>
-        <p class="now"><span>With adept</span>Trainees fill in their pre-ARCP checklist themselves, and you see how far each has got. Panel members get a review sheet, the outcome is recorded once, and the trainee sees it on their ARCP page. <a href="/video-4-arcps.html">Watch ARCPs</a></p>
-      </li>
-      <li class="grid">
-        <h3>Tutors and trainees, without asking you</h3>
-        <p class="was"><span>Before</span>The same questions by email: who is coming, at what grade, full time or not.</p>
-        <p class="now"><span>With adept</span>College tutors see their own trust&rsquo;s trainees, supervisors and handbook. Trainees see their own record, and six weeks before a move they can open their next trust&rsquo;s induction handbook. <a href="/video-11-trust.html">Watch the trust view</a></p>
-      </li>
-    </ol>
-    <div class="grid voices">
-      <figure>
-        <blockquote>&ldquo;Since adopting Adept, the platform has saved me several hours of administrative work every week&hellip; One of Adept&rsquo;s standout strengths is its intuitive summary dashboards, which provide an immediate, accurate overview of every trainee&rsquo;s current status and progression at a glance. This visibility allows for proactive support rather than reactive troubleshooting.&rdquo;</blockquote>
-        <figcaption>Training Programme Director</figcaption>
+    <div class="shots grid">
+      <figure class="wide">
+        <a href="/assets/screens/placements.webp"><img src="/assets/screens/placements.webp" width="1800" height="706" loading="lazy" alt="A chart of ten trainees&rsquo; placements from 2026 to 2028, coloured by trust, with each grade change and end of training marked."></a>
+        <figcaption><b>Placements.</b> Every trainee&rsquo;s trusts, grade changes and end of training on one timeline.</figcaption>
       </figure>
-      <figure>
-        <blockquote>&ldquo;It has saved me hours of work previously spent navigating multiple spreadsheets&hellip; It gives everyone access to the information they need, streamlines communication and significantly reduces the volume of emails from trainees and CTs. It has genuinely transformed the way I manage my TPD role.&rdquo;</blockquote>
-        <figcaption>Training Programme Director</figcaption>
+      <figure class="two">
+        <a href="/assets/screens/allocate.webp"><img src="/assets/screens/allocate.webp" width="1400" height="1054" loading="lazy" alt="The allocation page for February 2027: how full each trust is, and each trainee&rsquo;s first, second and third choices."></a>
+        <figcaption><b>Allocation.</b> Who still needs a placement, where they asked to go, and how full each trust is.</figcaption>
+      </figure>
+      <figure class="one">
+        <a href="/assets/screens/trainee-phone.webp"><img src="/assets/screens/trainee-phone.webp" width="900" height="836" loading="lazy" alt="A trainee&rsquo;s home page on a phone: ARCP, next placement, Outcome 6 date and checklist progress."></a>
+        <figcaption><b>The trainee&rsquo;s phone.</b> What is coming up, and how far their ARCP checklist has got.</figcaption>
       </figure>
     </div>
   </section>
 
-  <section class="wrap" id="product" aria-labelledby="product-h">
+  <section class="wrap" id="directors" aria-labelledby="directors-h">
     <div class="sec-head grid">
-      <h2 id="product-h">The whole training year, in one place.</h2>
-      <p>From the August changeover to the June ARCPs, run by the people who run the programme. The examples below use made-up trainees.</p>
+      <h2 id="directors-h">A training programme director&rsquo;s year.</h2>
     </div>
-    <ol class="year">
+    <ol class="moments">
       <li class="grid">
-        <div class="when num">5 August<small>changeover Wednesday, then 3 February</small></div>
-        <div class="what">
-          <h3>Placements and allocation</h3>
-          <p>Plan every trainee&rsquo;s placements across trusts and sites on one timeline, with each trust&rsquo;s capacity and modules in view.</p>
-        </div>
-        <div class="demo mini" aria-hidden="true">
-          <table><thead><tr><th>Trust, site</th><th class="r">Placed</th></tr></thead>
-          <tbody><tr><td>Leeds, ICU and theatres</td><td class="r num">6 / 6</td></tr>
-          <tr><td>Bradford, anaesthetics</td><td class="r num">3 / 4</td></tr>
-          <tr><td>Mid Yorkshire, obstetrics</td><td class="r num">5 / 5</td></tr></tbody></table>
-        </div>
+        <h3>Allocating the rotation</h3>
+        <p class="was"><span>Before</span>Names in one spreadsheet, trust places in another, preferences in your inbox.</p>
+        <p class="now"><span>With adept</span>One board: who needs a placement, where they asked to go and why, and how full each trust is.</p>
       </li>
       <li class="grid">
-        <div class="when">Every week<small>on every placement</small></div>
-        <div class="what">
-          <h3>Supervisors, teaching and the trainee&rsquo;s phone</h3>
-          <p>Educational and clinical supervisors on every placement, a light meeting log, teaching attendance by QR code or check-in code. Trainees see their placements, ARCP checklist and calendar in the browser or the <a href="https://play.google.com/store/apps/details?id=com.adeptplatforms.adept">Android app</a>; iPhone users use the web app.<!-- TODO(iOS): when the unlisted App Store link is live, link the iPhone app here --></p>
-        </div>
-        <div class="demo mini" aria-hidden="true">
-          <div class="line"><span>Next placement</span>Leeds, 3 Feb</div>
-          <div class="line"><span>Your ARCP</span>18 June</div>
-          <div class="line"><span>ARCP checklist</span>12 of 19 done</div>
-        </div>
+        <h3>Telling trusts in time</h3>
+        <p class="was"><span>Before</span>A list emailed to medical staffing and forwarded on, out of date by the time the tutor sees it.</p>
+        <p class="now"><span>With adept</span>College tutors see who is arriving once you finalise. You see which trusts and trainees were told 12 weeks ahead. <a href="/video-10-notices.html">Watch notices</a></p>
       </li>
       <li class="grid">
-        <div class="when">Any day<small>counted to the day</small></div>
-        <div class="what">
-          <h3>LTFT, pauses and requests</h3>
-          <p>Trainees ask for a new working pattern and see their completion date counted as the RCoA CCT calculator counts it. The programme director decides in one step.</p>
-        </div>
-        <div class="demo mini" aria-hidden="true">
-          <div class="line"><span>Request</span>LTFT 80% from 3 Feb 2027</div>
-          <div class="line"><span>Completion</span><b class="big num">20 Jun 2031</b></div>
-          <div class="line"><span>Status</span><span class="chip ok">Approved</span></div>
-        </div>
+        <h3>&ldquo;When do I finish?&rdquo;</h3>
+        <p class="was"><span>Before</span>Counted by hand after every change, then copied into every list.</p>
+        <p class="now"><span>With adept</span>Counted to the day, and again when hours or time out change. An LTFT request shows its new end date before you approve it. <a href="/video-9-requests.html">Watch requests</a></p>
       </li>
       <li class="grid">
-        <div class="when num">12 May<small>12 weeks before the August changeover</small></div>
-        <div class="what">
-          <h3>Code of Practice notices</h3>
-          <p>See which trusts and trainees were told in time, against 12, 8 and 6 weeks, and send each trust its arrivals list.</p>
-        </div>
-        <div class="demo mini" aria-hidden="true">
-          <table><thead><tr><th>Trust, August</th><th class="r">Told</th><th class="r">Notice</th></tr></thead>
-          <tbody><tr><td>Leeds</td><td class="r num">13 wks</td><td class="r"><span class="chip ok">On time</span></td></tr>
-          <tr><td>Bradford</td><td class="r num">9 wks</td><td class="r"><span class="chip warn">Under 12</span></td></tr>
-          <tr><td>Calderdale</td><td class="r num">&ndash;</td><td class="r"><span class="chip due">Due now</span></td></tr></tbody></table>
-        </div>
+        <h3>ARCP season</h3>
+        <p class="was"><span>Before</span>Forms in one place, evidence in another, and the outcome typed in twice.</p>
+        <p class="now"><span>With adept</span>Trainees fill in their own checklist and you see how far each has got. The panel has a review sheet, and you record the outcome once. <a href="/video-4-arcps.html">Watch ARCPs</a></p>
       </li>
       <li class="grid">
-        <div class="when">June<small>the ARCP season</small></div>
-        <div class="what">
-          <h3>ARCP administration</h3>
-          <p>Panels, review sheets and outcomes end to end, with early-warning flags and ESSR reminders before the panel sits.</p>
-        </div>
-        <div class="demo mini" aria-hidden="true">
-          <table><thead><tr><th>Trainee</th><th>Year</th><th class="r">Outcome</th></tr></thead>
-          <tbody><tr><td>Dr A. Okafor</td><td>ST4</td><td class="r"><span class="chip ok">Outcome 1</span></td></tr>
-          <tr><td>Dr S. Mehta</td><td>ST5</td><td class="r"><span class="chip warn">Outcome 2</span></td></tr>
-          <tr><td>Dr R. Iqbal</td><td>ST3</td><td class="r"><span class="chip due">Pending</span></td></tr></tbody></table>
-        </div>
+        <h3>Tutors and trainees, without asking you</h3>
+        <p class="was"><span>Before</span>The same emails: who is coming, what grade, full time or not?</p>
+        <p class="now"><span>With adept</span>Tutors see the trainees at their trust. Trainees see their own record, and their next trust&rsquo;s handbook six weeks before they move. <a href="/video-11-trust.html">Watch the trust view</a></p>
       </li>
     </ol>
+    <div class="grid voices">
+      <figure>
+        <blockquote>&ldquo;Since adopting Adept, the platform has saved me several hours of administrative work every week&hellip;&rdquo;</blockquote>
+        <figcaption>Training Programme Director</figcaption>
+      </figure>
+      <figure>
+        <blockquote>&ldquo;It gives everyone access to the information they need, streamlines communication and significantly reduces the volume of emails from trainees and CTs.&rdquo;</blockquote>
+        <figcaption>Training Programme Director</figcaption>
+      </figure>
+    </div>
   </section>
 
   <section class="wrap" id="reporting" aria-labelledby="reporting-h">
     <div class="grid report">
       <div class="copy">
-        <h2 id="reporting-h" style="font-weight:500;font-size:clamp(34px,3.7vw,54px);line-height:1.04;letter-spacing:-.03em">The programme&rsquo;s numbers, without the spreadsheet.</h2>
-        <p style="margin-top:20px;font-size:18px;color:var(--text)">The figures a Head of School, a quality visit or the dean&rsquo;s report asks for come straight from the records directors already keep, so they are ready when asked and they agree with the plan.</p>
+        <h2 id="reporting-h" style="font-weight:500;font-size:clamp(34px,3.7vw,54px);line-height:1.04;letter-spacing:-.03em">Reports.</h2>
+        <p style="margin-top:20px;font-size:18px;color:var(--text)">What a Head of School, a quality visit or the dean asks for, taken from the records you already keep.</p>
         <ul>
-          <li><b>An annual programme report.</b> The training year as a PDF, with a spreadsheet of the same figures. It names no one.</li>
-          <li><b>Proof of Code of Practice notice.</b> When each trust and trainee was told, and how long joiners waited for a placement.</li>
-          <li><b>Every report exports</b> as a spreadsheet or PDF.</li>
+          <li><b>Annual programme report.</b> The training year as a PDF. It names no one.</li>
+          <li><b>Code of Practice notice.</b> When each trust and trainee was told.</li>
+          <li><b>Exports.</b> Every report as a spreadsheet or PDF.</li>
         </ul>
       </div>
       <div class="doc" aria-hidden="true">
@@ -437,35 +369,34 @@ p,li{text-wrap:pretty}
         <div class="fig"><b>ARCP outcomes</b><span>Outcome 1, all grades</span><strong class="num">41</strong></div>
         <div class="fig"><b>Notice before changeover</b><span>Trusts told 12 weeks ahead</span><strong class="num">7 of 8</strong></div>
         <div class="fig"><b>Less than full time</b><span>Requests decided</span><strong class="num">12</strong></div>
-        <div class="fig"><b>Time out of programme</b><span>OOPT, OOPR, OOPE, OOPC</span><strong class="num">&lt;5</strong></div>
-        <p class="doc-note">Small counts are shown as &lt;5 so no one can be identified.</p>
+        <div class="fig"><b>Time out of programme</b><span>OOPT, OOPR, OOPE, OOPC</span><strong class="num">9</strong></div>
       </div>
     </div>
   </section>
 
   <section class="wrap" id="who" aria-labelledby="who-h">
     <div class="sec-head grid">
-      <h2 id="who-h">Built around the people who run training.</h2>
+      <h2 id="who-h">Who uses it.</h2>
     </div>
     <div class="grid people">
       <div>
         <h3>Training programme directors</h3>
-        <p>Plan rotations and placements, oversee the whole cohort, run ARCPs, decide working-pattern requests, and report to the Head of School, all from one view of the year.</p>
+        <p>Plan rotations, run ARCPs, decide LTFT requests and report to the Head of School.</p>
       </div>
       <div>
         <h3>College tutors</h3>
-        <p>See who is arriving at your trust and when, oversee sites, modules and supervisors, and keep the local handbook (rota, contacts, induction) ready before day one.</p>
+        <p>See who is coming and when, choose their modules, take teaching registers and publish the induction handbook.</p>
       </div>
       <div>
         <h3>Trainees</h3>
-        <p>See your placement plan and progression on your phone, ask for a change of working pattern, check in to teaching and add your dates to your calendar.</p>
+        <p>See your placements and end date, fill in your ARCP checklist and ask for LTFT, on the web or <a href="https://play.google.com/store/apps/details?id=com.adeptplatforms.adept" rel="noopener">Android</a>.<!-- TODO(iOS): when the unlisted App Store link is live, link the iPhone app here --></p>
       </div>
     </div>
 
     <div class="tools">
       <div class="grid">
-        <h2>Free for every trainee.</h2>
-        <p>The CCT calculator counts to the day the way the RCoA, RCEM and RCPCH count, with a What if&hellip; for any change. Changeover dates for any rotation, as a calendar you can subscribe to.</p>
+        <h2>Free CCT calculator.</h2>
+        <p>Counts to the day, the way the RCoA, RCEM and RCPCH do. No account needed.</p>
         <div class="res">
           <small>Example: ST4 from 5 Aug 2026, LTFT 80% from 3 Feb 2027</small>
           <strong class="num">20 June 2031</strong>
@@ -481,8 +412,8 @@ p,li{text-wrap:pretty}
 
   <section class="wrap" id="security" aria-labelledby="security-h">
     <div class="sec-head grid">
-      <h2 id="security-h">Built to be checked.</h2>
-      <p>The DSPT, Cyber Essentials and ICO entries can be checked on public registers. Our DTAC form, evidence pack and data protection impact assessment are available on request.</p>
+      <h2 id="security-h">Security.</h2>
+      <p>You can check most of this yourself. Ask us for the DTAC form, evidence pack and data protection impact assessment.</p>
     </div>
     <ul class="creds">
       <li><b>DSPT Standards Met</b><span>2026-27, ODS code J3Y3I, valid to 30 June 2028</span><a href="https://www.dsptoolkit.nhs.uk/OrganisationSearch/J3Y3I">Check on the toolkit</a></li>
@@ -494,8 +425,8 @@ p,li{text-wrap:pretty}
     </ul>
     <div class="grid sec-body">
       <div class="text">
-        <p>Access is protected by two-factor authentication on every account, and who can see what is enforced by the database itself, checked by more than 1,700 automated tests against the live service.</p>
-        <p>Your programme&rsquo;s data belongs to you. You can see exactly what is held, export it, or ask us to delete it at any time. There is no lock-in.</p>
+        <p>The database itself decides who can see what, and more than 1,700 automated tests check it.</p>
+        <p>Your programme&rsquo;s data is yours. You can see what is held, export it, or ask us to delete it.</p>
         <div class="docs">
           <a href="/privacy/">Privacy notice</a>
           <a href="/accessibility/">Accessibility statement</a>
@@ -504,12 +435,12 @@ p,li{text-wrap:pretty}
         </div>
       </div>
       <ul class="controls">
-        <li><b>Two-factor sign-in</b><span>Required on every account: directors, tutors and trainees. A passkey (fingerprint or face) can be used instead, on the web and Android.</span></li>
+        <li><b>Two-factor sign-in</b><span>Required on every account. A passkey (fingerprint or face) can be used instead.</span></li>
         <li><b>Where data is held</b><span>Training records in the EU (Belgium and the Netherlands); uploaded files and server functions in London. The privacy notice lists the rest.</span></li>
-        <li><b>Encryption</b><span>Encrypted in transit and at rest.</span></li>
-        <li><b>Role-based access</b><span>Users see only what their role and region permit, proven by automated allow-and-deny checks whenever the rules change.</span></li>
-        <li><b>Invite-only</b><span>No public sign-up. Every account is overseen by a programme director.</span></li>
-        <li><b>Audit logging</b><span>Key actions are recorded for accountability.</span></li>
+        <li><b>Encryption</b><span>In transit and at rest.</span></li>
+        <li><b>Role-based access</b><span>People see only what their role and region allow.</span></li>
+        <li><b>Invite-only</b><span>There is no public sign-up.</span></li>
+        <li><b>Audit logging</b><span>Key actions are recorded.</span></li>
         <li><b>Backups</b><span>Point-in-time recovery for 7 days, and weekly backups kept for 14 weeks.</span></li>
         <li><b>Accessibility</b><span>Working to WCAG 2.2 AA, with an independent audit planned for January 2027.</span></li>
         <li><b>Training data only</b><span>Not a clinical system. It holds no patient data.</span></li>
@@ -521,14 +452,14 @@ p,li{text-wrap:pretty}
     <div class="grid">
       <h2 id="contact-h">Request access for your programme.</h2>
       <div class="side">
-        <p>adept is invite-only. If you run a postgraduate medical training programme and would like to use it, email us with your School and region, and we&rsquo;ll arrange a call and set up your account.</p>
+        <p>If you run a training programme and want to use adept, send us an email.</p>
         <div class="ctas"><a class="btn btn-solid" href="mailto:support@adept-platforms.com?subject=Request%20access">Email us to request access</a></div>
         <p class="addr">Or write to <b>support@adept-platforms.com</b></p>
       </div>
       <ol class="steps">
-        <li><b>You email us</b><span>With your School, region and the programmes you run.</span></li>
-        <li><b>We talk it through</b><span>A call and a demonstration with your programme directors.</span></li>
-        <li><b>We set up your programme</b><span>Your directors are invited first; they invite tutors and trainees when their records are ready.</span></li>
+        <li><b>You email us</b><span>Tell us your School and region.</span></li>
+        <li><b>We show you adept</b><span>On a call with your training programme directors.</span></li>
+        <li><b>We set it up</b><span>Directors first, then tutors and trainees.</span></li>
       </ol>
     </div>
   </section>
@@ -538,7 +469,7 @@ p,li{text-wrap:pretty}
   <div class="wrap grid">
     <div class="about">
       <a class="brand" href="/"><img src="/assets/icon.svg" alt="" width="24" height="24">adept</a>
-      <p>Rotations, placements, ARCPs and reporting for NHS postgraduate medical training. Invite-only.</p>
+      <p>Training programme management for the NHS.</p>
     </div>
     <nav aria-label="Product">
       <b>Product</b>
@@ -595,8 +526,9 @@ p,li{text-wrap:pretty}
     t.s.forEach(function (s) {
       var d = document.createElement('span');
       d.className = 'bar' + (s[2] === 'pause' ? ' pause' : '');
-      d.style.left = (s[0] / 12 * 100) + '%';
-      d.style.width = 'calc(' + ((s[1] - s[0]) / 12 * 100) + '% - 4px)';
+      // 5px in, so a bar starts after the changeover line, not under it.
+      d.style.left = 'calc(' + (s[0] / 12 * 100) + '% + 5px)';
+      d.style.width = 'calc(' + ((s[1] - s[0]) / 12 * 100) + '% - 8px)';
       if (s[2] !== 'pause') d.style.background = T[s[2]];
       d.innerHTML = '<span class="lf">' + s[3] + '</span><span class="sh">' + (s[4] === undefined ? s[3] : s[4]) + '</span>';
       lane.appendChild(d);

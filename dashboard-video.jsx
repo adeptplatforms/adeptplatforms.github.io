@@ -1,7 +1,7 @@
 // Adept — "Your programme at a glance" (Dashboard walkthrough, 75s, 1920x1080)
 // Scene code for the animations.jsx engine. Exposes window.AdeptDashboardVideo.
-// Redrawn 7 Oct 2026 for the app's redesign: "Needs your attention" first,
-// three figures, trusts as rows in their own colours, then tasks and ARCPs.
+// Redrawn 21 Dec 2026 to match the app: the rotation in the title bar, "Needs
+// your attention", three figures, trusts beside ARCPs, then tasks.
 // Uses the shared kit (adept-video-kit.jsx), loaded before this file.
 /* global React */
 (() => {
@@ -9,30 +9,31 @@ const { Stage, useTime, Easing, clamp } = window;
 const {
   C, WIN, SB_W, TB_H, PAD, kf, Flip, Icon, Sidebar, TopBar, FilmRoot, Camera, AppWindow, Cursor, Captions,
   TitleCard, EndCard, Pill, FilterChip, SectionTitle, QuietRow, Count, Figure, Swatch, CapBar, Avatar,
-  PeriodSwitcher, ViewToggle, Tick, SearchField, trustColour,
+  PeriodSwitcher, ViewToggle, Tick, SearchField, trustColour, card, btnOutline,
 } = window.AdeptKit;
 
 // ── Layout (window coordinates; film = window + WIN.x / WIN.y) ──────────────
 const CX = SB_W + PAD;                    // content left (272)
 const CW = WIN.w - SB_W - 2 * PAD;        // content width (1404)
-const SW_Y = TB_H + 24;                   // period switcher top (88)
-const ATT_TITLE = 158, ATT_Y = 190, ROW = 56;
-const FIG_Y = 392;
-const TR_TITLE = 474, TR_Y = 510;
-const TK_TITLE = 950, TK_Y = 986, TK_ROW = 52;
-const AR_TITLE = 1290, AR_Y = 1326;
-const SCROLL_TO = 560;
+const COLW = (CW - 32) / 2;
+const ATT_TITLE = 92, ATT_Y = 126, ROW = 56;
+const FIG_Y = 322;
+const TR_TITLE = 410, TR_Y = 446;
+const TK_TITLE = 880, TK_Y = 916, TK_ROW = 52;
+const SCROLL_TO = 310;
+const REGION_W = 244, SW_W = 160;         // title bar: region text, rotation label
 // Film coordinates the cursor aims at.
-const PREV = { x: WIN.x + CX + 20, y: WIN.y + SW_Y + 20 };
-const NEXT = { x: WIN.x + CX + 40 + 150 + 20, y: WIN.y + SW_Y + 20 };
-const UNALLOC_ROW = { x: WIN.x + CX + 320, y: WIN.y + ATT_Y + ROW / 2 };
+const NEXT = { x: WIN.x + WIN.w - PAD - REGION_W - 12 - 22, y: WIN.y + 32 };
+const PREV = { x: NEXT.x - 44 - SW_W, y: NEXT.y };
+const UNALLOC_ROW = { x: WIN.x + CX + 320, y: WIN.y + ATT_Y + ROW * 1.5 };
+const TBL = 262, HEAD = 36, TROW = 53;    // the trainees table
 
 // ── Data ─────────────────────────────────────────────────────────────────────
 const P = { aug: 'Aug 2026', feb: 'Feb 2027' };
 const ATTENTION = [
-  { key: 'un', aug: 12, feb: 27, title: 'Unallocated this rotation', sub: (p) => `Trainees needing a placement for ${P[p]}` },
-  { key: 'over', aug: 1, feb: 0, title: 'Trust over capacity', titleNone: 'No trust over capacity', sub: (p) => (p === 'aug' ? 'Skelton Bridge by 2' : 'Every trust within capacity') },
-  { key: 'cct', aug: 3, feb: 5, neutral: true, title: 'CCTs this period', sub: () => 'Complete training this period' },
+  { key: 'req', aug: 2, feb: 2, title: 'Working pattern (LTFT) requests', sub: () => 'From your trainees' },
+  { key: 'un', aug: 12, feb: 27, title: 'Unallocated', sub: (p) => `${P[p]} rotation` },
+  { key: 'over', aug: 1, feb: 0, title: 'Trust over capacity' },
 ];
 const FIGURES = [
   { aug: '190', feb: '190', caption: 'trainees in this rotation' },
@@ -42,36 +43,39 @@ const FIGURES = [
 const TRUSTS = [
   { name: 'Caldermere General', cap: 32, aug: 30, feb: 28 },
   { name: 'Ellerbeck Royal Infirmary', cap: 30, aug: 28, feb: 27 },
-  { name: 'Skelton Bridge', cap: 24, aug: 26, feb: 20 },
   { name: 'Harewood Vale', cap: 20, aug: 18, feb: 16 },
-  { name: 'Wharfemoor Park', cap: 28, aug: 26, feb: 25 },
-  { name: 'Netherfield & District', cap: 26, aug: 24, feb: 22 },
+  { name: 'Netherfield & District', cap: 26, aug: 28, feb: 22 },
   { name: 'Ousegate Teaching', cap: 30, aug: 26, feb: 25 },
+  { name: 'Skelton Bridge', cap: 24, aug: 22, feb: 20 },
+  { name: 'Wharfemoor Park', cap: 28, aug: 26, feb: 25 },
 ];
 const TASKS_L = [
   ['Finalise next rotation', 'Feb 2027', 'not'],
-  ['Awaiting allocation', 'Aug 2026', 12],
-  ['Awaiting allocation', 'Feb 2027', 27],
-  ['ARCP date needed', 'Trainees without a next ARCP', 9],
-  ['Training start date missing', 'Trainees', 0],
+  ['Unallocated', 'Aug 2026', 12],
+  ['Unallocated', 'Feb 2027', 27],
+  ['ARCP date needed', 'Trainees, today', 9],
+  ['Training start to record or confirm', 'Trainees', 0],
+  ['Leave with no end date', 'Trainees', 0],
 ];
 const TASKS_R = [
-  ['CCT date to confirm', 'Trainees', 4],
+  ['End dates to confirm', 'Trainees, today', 4],
   ['Sites not added', 'Trusts', 0],
   ['Capacity not set', 'Trusts', 0],
   ['SIAs not recorded', 'Trusts', 2],
   ['Modules offered not set', 'Trusts', 0],
 ];
 const ARCPS = [
-  ['14 Oct 2026', '3 booked: Jonah Bekele, Harleen Kaur, Tom Whitfield', 'Off-cycle'],
-  ['9 Dec 2026', '4 booked: Ada Okafor, Sanjay Patel, Amara Adeyemi, Ravi Singh', 'Winter'],
-  ['9 Jun 2027', 'No trainees booked yet', 'Summer'],
+  ['14 Oct 2026 · Higher', '3 trainees · 2 panel members', 'Off-cycle'],
+  ['9 Dec 2026 · Core', '4 trainees · 2 panel members', 'Winter'],
+  ['9 Jun 2027 · Higher', 'No trainees booked yet', 'Summer'],
 ];
 const UNALLOC = [
   ['Amara Adeyemi', 'CT2'], ['Jonah Bekele', 'ST5'], ['Eilis Brennan', 'CT1'], ['Michael Doyle', 'CT1'],
   ['Pervez Iqbal', 'ST5'], ['Harleen Kaur', 'ST4'], ['David Marsh', 'CT3'], ['Lena Novak', 'ST6'],
   ['Ada Okafor', 'CT2'], ['Sanjay Patel', 'CT3'], ['Ravi Singh', 'ST4'], ['Tom Whitfield', 'ST7'],
 ];
+
+const STARTED = { CT1: '5 Aug 2026', CT2: '6 Aug 2025', CT3: '7 Aug 2024', ST4: '5 Aug 2026', ST5: '6 Aug 2025', ST6: '7 Aug 2024', ST7: '2 Aug 2023' };
 
 // ── Timeline scripts ─────────────────────────────────────────────────────────
 const SWITCHES = [
@@ -80,32 +84,32 @@ const SWITCHES = [
 ];
 const CLICKS = [18.2, 23.5, 35.8];
 const CAPTIONS = [
-  [6.8, 13.4, 'Every trainee, trust and date on one dashboard.'],
-  [15.0, 25.8, 'Pick a rotation and the whole page follows.'],
-  [28.0, 34.4, 'What needs your attention comes first.'],
-  [38.2, 45.8, 'Unallocated opens the trainees still needing a place.'],
-  [48.6, 54.9, 'Every trust’s capacity, in its own colour.'],
-  [55.6, 59.4, 'Over capacity flags itself.'],
-  [61.6, 67.2, 'Then your tasks and the next ARCP panels.'],
+  [6.8, 13.4, 'This is what a programme director sees first.'],
+  [15.0, 25.8, 'Change the rotation and the page follows.'],
+  [28.0, 34.4, 'Anything waiting on you is at the top.'],
+  [38.2, 45.8, 'Click Unallocated to see who still needs a placement.'],
+  [48.6, 54.9, 'Each trust shows how many of its slots are filled.'],
+  [55.6, 59.4, 'A trust over capacity shows in red.'],
+  [61.6, 67.2, 'Your tasks are listed underneath.'],
 ];
 const CAM = [
   { t: 0.0, x: 960, y: 540, z: 1 },
   { t: 6.2, x: 960, y: 540, z: 1 },
   { t: 13.6, x: 960, y: 520, z: 1.05 },
-  { t: 15.8, x: 1084, y: 340, z: 1.36 },
-  { t: 26.4, x: 1084, y: 346, z: 1.36 },
-  { t: 28.4, x: 1084, y: 330, z: 1.4 },
-  { t: 35.9, x: 1084, y: 330, z: 1.4 },
+  { t: 15.8, x: 1084, y: 460, z: 1.3 },
+  { t: 26.4, x: 1084, y: 462, z: 1.3 },
+  { t: 28.4, x: 1084, y: 450, z: 1.32 },
+  { t: 35.9, x: 1084, y: 450, z: 1.32 },
   { t: 36.8, x: 960, y: 420, z: 1.22 },
   { t: 38.2, x: 960, y: 450, z: 1.12 },
   { t: 46.6, x: 960, y: 470, z: 1.12 },
-  { t: 48.0, x: 1084, y: 700, z: 1.32 },
-  { t: 49.6, x: 1084, y: 716, z: 1.34 },
-  { t: 54.6, x: 1084, y: 720, z: 1.34 },
-  { t: 56.4, x: 1084, y: WIN.y + TR_Y + 2 * ROW + ROW / 2, z: 1.36 },
-  { t: 59.6, x: 1084, y: WIN.y + TR_Y + 2 * ROW + ROW / 2 + 4, z: 1.36 },
-  { t: 61.6, x: 1084, y: 700, z: 1.3 },
-  { t: 67.4, x: 1084, y: 706, z: 1.3 },
+  { t: 48.0, x: 1084, y: 640, z: 1.32 },
+  { t: 49.6, x: 1084, y: 650, z: 1.34 },
+  { t: 54.6, x: 1084, y: 654, z: 1.34 },
+  { t: 56.4, x: 1084, y: 660, z: 1.32 },
+  { t: 59.6, x: 1084, y: 662, z: 1.32 },
+  { t: 61.6, x: 1000, y: 600, z: 1.14 },
+  { t: 67.4, x: 1000, y: 604, z: 1.14 },
   { t: 69.9, x: 960, y: 540, z: 1 },
   { t: 75, x: 960, y: 540, z: 1 },
 ];
@@ -120,16 +124,16 @@ const CURSOR = [
   { t: 20.9, x: NEXT.x - 6, y: NEXT.y - 6, o: 1 },
   { t: 22.8, x: PREV.x - 6, y: PREV.y - 6, o: 1 },
   { t: 26.2, x: PREV.x - 6, y: PREV.y - 6, o: 1 },
-  { t: 28.8, x: 1240, y: 330, o: 1 },
-  { t: 32.6, x: 1240, y: 330, o: 1 },
+  { t: 28.8, x: 1240, y: 560, o: 1 },
+  { t: 32.6, x: 1240, y: 560, o: 1 },
   { t: 34.8, x: UNALLOC_ROW.x, y: UNALLOC_ROW.y, o: 1 },
   { t: 36.8, x: UNALLOC_ROW.x, y: UNALLOC_ROW.y, o: 1 },
   { t: 37.3, x: UNALLOC_ROW.x, y: UNALLOC_ROW.y + 40, o: 0 },
   { t: 38.8, x: 700, y: 640, o: 0 },
   { t: 39.4, x: 700, y: 640, o: 1 },
-  { t: 41.6, x: 960, y: WIN.y + 340 + 3 * 53 + 26, o: 1 },
-  { t: 45.6, x: 975, y: WIN.y + 340 + 3 * 53 + 30, o: 1 },
-  { t: 46.5, x: 975, y: WIN.y + 340 + 3 * 53 + 30, o: 0 },
+  { t: 41.6, x: 960, y: WIN.y + TBL + HEAD + 3 * TROW + 26, o: 1 },
+  { t: 45.6, x: 975, y: WIN.y + TBL + HEAD + 3 * TROW + 30, o: 1 },
+  { t: 46.5, x: 975, y: WIN.y + TBL + HEAD + 3 * TROW + 30, o: 0 },
 ];
 
 function periodAt(t) {
@@ -143,15 +147,17 @@ const at = (x, y, extra) => ({ position: 'absolute', left: x, top: y, ...extra }
 // ── Dashboard ────────────────────────────────────────────────────────────────
 function AttentionRow({ a, i, period, hl, hover, press }) {
   const n = a[period.to], nFrom = a[period.from];
-  const lead = (v) => (a.neutral ? <Count n={v} tone="neutral" /> : <Count n={v} />);
-  const title = n === 0 && a.titleNone ? a.titleNone : a.title;
+  const lead = (v) => <Count n={v || 1} />;
+  // A row with nothing to show is not listed.
+  const o = n === 0 ? 1 - period.p : nFrom === 0 ? period.p : 1;
+  if (o < 0.01) return null;
   return (
-    <div style={at(CX, ATT_Y + i * ROW, { width: CW, transform: press ? 'scale(0.99)' : 'none', transformOrigin: 'left center' })}>
+    <div style={at(CX, ATT_Y + i * ROW, { width: CW, opacity: o, transform: press ? 'scale(0.99)' : 'none', transformOrigin: 'left center' })}>
       <QuietRow
         hl={Math.max(hl, hover ? 1 : 0)}
         lead={<Flip from={lead(nFrom)} to={lead(n)} p={period.p} style={{}} />}
-        title={title}
-        sub={<Flip from={a.sub(period.from)} to={a.sub(period.to)} p={period.p} style={{}} />}
+        title={a.title}
+        sub={a.sub && <Flip from={a.sub(period.from)} to={a.sub(period.to)} p={period.p} style={{}} />}
         chevron
       />
     </div>
@@ -165,13 +171,13 @@ function TrustRow({ tr, i, period, pulse }) {
   const sub = left >= 0 ? `${left} free` : `${-left} over capacity`;
   const subFrom = tr.cap - from >= 0 ? `${tr.cap - from} free` : `${from - tr.cap} over capacity`;
   return (
-    <div style={at(CX, TR_Y + i * ROW, { width: CW, background: over && pulse > 0 ? `rgba(200,30,30,${0.07 * pulse})` : 'transparent' })}>
+    <div style={at(CX, TR_Y + i * ROW, { width: COLW, background: over && pulse > 0 ? `rgba(200,30,30,${0.07 * pulse})` : 'transparent' })}>
       <QuietRow
         lead={<Swatch name={tr.name} />}
         title={tr.name}
         sub={<Flip from={subFrom} to={sub} p={period.p} style={{}} />}
         trail={(
-          <div style={{ display: 'flex', alignItems: 'center', gap: 28 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
             <CapBar value={val} cap={tr.cap} color={trustColour(tr.name)} />
             <Flip from={`${from} of ${tr.cap}`} to={`${to} of ${tr.cap}`} p={period.p}
               style={{ width: 80, textAlign: 'right', fontSize: 15.5, fontWeight: over ? 600 : 400, color: over ? C.error : C.ink, fontVariantNumeric: 'tabular-nums', transform: `scale(${over ? 1 + 0.06 * pulse : 1})`, transformOrigin: 'right center' }} />
@@ -191,74 +197,77 @@ function TaskRow({ x, y, w, row }) {
 function DashboardScreen({ t, period }) {
   const hlFor = (i) => { const s = 28.4 + i * 1.6; const p = clamp((t - s) / 1.4, 0, 1); return p <= 0 || p >= 1 ? 0 : Math.sin(p * Math.PI); };
   const hoverUn = t >= 34.6 && t < 36.6;
+  const dy = -ROW * (ATTENTION[2][period.to] === 0 ? period.p : ATTENTION[2][period.from] === 0 ? 1 - period.p : 0);
+  const todo = [...TASKS_L, ...TASKS_R].filter((r) => r[2] !== 0).length;
   const pressUn = t >= 35.8 && t < 36.1;
   const pressNext = t >= 18.2 && t < 18.45;
   const pressPrev = t >= 23.5 && t < 23.75;
   const pulse = t >= 55.6 && t <= 59.4 ? Math.sin((t - 55.6) * 2.6) * 0.5 + 0.5 : 0;
   const scroll = kf(SCROLL, t, 's');
-  const colW = (CW - 32) / 2;
   return (
-    <div style={{ position: 'absolute', inset: 0, background: '#fff' }}>
+    <div style={{ position: 'absolute', inset: 0, background: C.ground }}>
       <Sidebar active="Dashboard" />
       <div style={{ position: 'absolute', left: 0, top: TB_H, right: 0, bottom: 0, overflow: 'hidden' }}>
         <div style={{ position: 'absolute', left: 0, top: -TB_H - scroll, right: 0, height: 1600 }}>
-          <div style={at(CX, SW_Y)}>
-            <PeriodSwitcher label={<Flip from={`${period.fromLabel} rotation`} to={`${period.label} rotation`} p={period.p} style={{}} />} pressPrev={pressPrev} pressNext={pressNext} />
-          </div>
           <div style={at(CX, ATT_TITLE, { width: CW })}><SectionTitle text="Needs your attention" /></div>
           <div style={at(CX, ATT_Y, { width: CW, borderTop: `1px solid ${C.line}` })} />
-          {ATTENTION.map((a, i) => <AttentionRow key={a.key} a={a} i={i} period={period} hl={hlFor(i)} hover={i === 0 && hoverUn} press={i === 0 && pressUn} />)}
+          {ATTENTION.map((a, i) => <AttentionRow key={a.key} a={a} i={i} period={period} hl={hlFor(i)} hover={i === 1 && hoverUn} press={i === 1 && pressUn} />)}
+          <div style={at(0, dy, { right: 0 })}>
           <div style={at(CX + 2, FIG_Y, { display: 'flex', gap: 52 })}>
             {FIGURES.map((f) => <Figure key={f.caption} caption={f.caption} value={<Flip from={f[period.from]} to={f[period.to]} p={period.p} style={{}} />} />)}
           </div>
-          <div style={at(CX, TR_TITLE, { width: CW })}><SectionTitle text="Hospital trusts" arrow /></div>
-          <div style={at(CX, TR_Y, { width: CW, borderTop: `1px solid ${C.line}` })} />
+          <div style={at(CX, TR_TITLE, { width: COLW })}><SectionTitle text="Trusts" arrow /></div>
+          <div style={at(CX, TR_Y, { width: COLW, borderTop: `1px solid ${C.line}` })} />
           {TRUSTS.map((tr, i) => <TrustRow key={tr.name} tr={tr} i={i} period={period} pulse={pulse} />)}
-          <div style={at(CX, TK_TITLE, { width: CW })}><SectionTitle text="Tasks" arrow right="54 open" /></div>
-          <div style={at(CX, TK_Y, { width: colW, borderTop: `1px solid ${C.line}` })} />
-          <div style={at(CX + colW + 32, TK_Y, { width: colW, borderTop: `1px solid ${C.line}` })} />
-          {TASKS_L.map((r, i) => <TaskRow key={`l${i}`} x={CX} y={TK_Y + i * TK_ROW} w={colW} row={r} />)}
-          {TASKS_R.map((r, i) => <TaskRow key={`r${i}`} x={CX + colW + 32} y={TK_Y + i * TK_ROW} w={colW} row={r} />)}
-          <div style={at(CX, AR_TITLE, { width: CW })}><SectionTitle text="ARCPs" arrow /></div>
-          <div style={at(CX, AR_Y, { width: CW, borderTop: `1px solid ${C.line}` })} />
+          <div style={at(CX + COLW + 32, TR_TITLE, { width: COLW })}><SectionTitle text="ARCPs" arrow /></div>
+          <div style={at(CX + COLW + 32, TR_Y, { width: COLW, borderTop: `1px solid ${C.line}` })} />
           {ARCPS.map(([d, sub, season], i) => (
-            <div key={d} style={at(CX, AR_Y + i * ROW, { width: CW })}>
+            <div key={d} style={at(CX + COLW + 32, TR_Y + i * ROW, { width: COLW })}>
               <QuietRow title={d} sub={sub} trail={<span style={{ fontSize: 15, color: C.inkSoft }}>{season}</span>} />
             </div>
           ))}
+          <div style={at(CX, TK_TITLE, { display: 'flex', alignItems: 'center', gap: 14 })}><SectionTitle text="Tasks" arrow /><span style={{ fontSize: 15, color: C.inkSoft }}>{todo} of {TASKS_L.length + TASKS_R.length} to do</span></div>
+          <div style={at(CX, TK_Y, { width: COLW, borderTop: `1px solid ${C.line}` })} />
+          <div style={at(CX + COLW + 32, TK_Y, { width: COLW, borderTop: `1px solid ${C.line}` })} />
+          {TASKS_L.map((r, i) => <TaskRow key={`l${i}`} x={CX} y={TK_Y + i * TK_ROW} w={COLW} row={r} />)}
+          {TASKS_R.map((r, i) => <TaskRow key={`r${i}`} x={CX + COLW + 32} y={TK_Y + i * TK_ROW} w={COLW} row={r} />)}
+          </div>
         </div>
       </div>
-      <TopBar title="Dashboard" right={<span>Northdale Deanery · Anaesthetics</span>} />
+      <TopBar title="Dashboard" right={(
+        <>
+          <PeriodSwitcher w={SW_W} label={<Flip from={`${period.fromLabel} rotation`} to={`${period.label} rotation`} p={period.p} style={{}} />} pressPrev={pressPrev} pressNext={pressNext} />
+          <span style={{ width: REGION_W, textAlign: 'right' }}>Northdale Deanery · Anaesthetics</span>
+        </>
+      )} />
     </div>
   );
 }
 
 // ── Trainees, filtered to the unallocated ────────────────────────────────────
 function TraineesScreen({ t, enterT }) {
-  const TBL = 300, HEAD = 40, R = 53;
-  const cols = { tick: 12, name: 48, grade: 360, trust: 500, notes: 800 };
+  const R = TROW;
+  const cols = { tick: 12, name: 48, grade: 360, start: 510, trust: 670, tags: 980 };
   return (
-    <div style={{ position: 'absolute', inset: 0, background: '#fff' }}>
+    <div style={{ position: 'absolute', inset: 0, background: C.ground }}>
       <Sidebar active="Trainees" />
-      <TopBar title="Trainees" right={<span>12 of 190 shown</span>} />
-      <div style={at(CX, SW_Y, { width: CW, display: 'flex', alignItems: 'center', gap: 14 })}>
-        <SearchField width={420} />
+      <TopBar title="Trainees" right={<SearchField width={320} />} />
+      <div style={at(CX, 88, { width: CW, display: 'flex', alignItems: 'center', gap: 8 })}>
         <span style={{ fontSize: 15, color: C.inkSoft }}>Sort by</span>
-        <FilterChip text="Surname" on /><FilterChip text="Grade" /><FilterChip text="Hospital" />
-        <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 14 }}>
-          <PeriodSwitcher label="Aug 2026" minW={110} />
-          <ViewToggle />
-        </div>
+        <FilterChip text="Surname" on /><FilterChip text="Grade" /><FilterChip text="Start date" /><FilterChip text="Trust" />
+        <PeriodSwitcher label="Aug 2026" minW={110} />
+        <ViewToggle />
       </div>
-      <div style={at(CX, 156, { width: CW, height: 116, border: `1px solid ${C.line}`, borderRadius: 8, padding: '14px 18px' })}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 15, color: C.inkSoft }}><Icon name="filter" size={16} color={C.inkSoft} />Filters<Icon name="down" size={14} color={C.inkSoft} /><span style={{ marginLeft: 'auto', color: C.navy, fontWeight: 500 }}>Clear filters</span></div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 16 }}>
-          <span style={{ width: 70, fontSize: 15, color: C.inkSoft }}>Status</span>
-          <FilterChip text="All" /><FilterChip text="Active" /><FilterChip text="Paused" /><FilterChip text="Unallocated" on />
+      <div style={at(CX, 148, card({ width: CW, height: 98, padding: '12px 16px' }))}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, height: 32, fontSize: 15, color: C.ink }}>
+          <Icon name="filter" size={16} color={C.inkSoft} />Filters<Icon name="down" size={14} color={C.inkSoft} />
+          <span style={btnOutline(false, { marginLeft: 'auto', height: 32, fontSize: 14.5, padding: '0 14px' })}>Select all shown</span>
+          <span style={{ color: C.inkSoft, marginLeft: 6 }}>12 trainees</span>
         </div>
+        <div style={{ marginTop: 12 }}><Pill text={<>Unallocated<Icon name="x" size={10} color={C.success} /></>} tone="success" /></div>
       </div>
       <div style={at(CX, TBL, { width: CW, height: HEAD, borderBottom: `1px solid ${C.line}`, fontSize: 15, color: C.inkSoft })}>
-        {[['Name', cols.name], ['Grade', cols.grade], ['Trust this rotation', cols.trust], ['Notes', cols.notes]].map(([h, x]) => <span key={h} style={{ position: 'absolute', left: x, top: 10 }}>{h}</span>)}
+        {[['Name', cols.name], ['Grade', cols.grade], ['Started', cols.start], ['Trust this rotation', cols.trust], ['Tags', cols.tags]].map(([h, x]) => <span key={h} style={{ position: 'absolute', left: x, top: 7 }}>{h}</span>)}
       </div>
       {UNALLOC.map(([name, grade], i) => {
         const e = Easing.easeOutCubic(clamp((t - enterT - 0.2 - i * 0.05) / 0.4, 0, 1));
@@ -268,8 +277,9 @@ function TraineesScreen({ t, enterT }) {
             <div style={at(cols.name - 4, 10)}><Avatar name={name} /></div>
             <span style={at(cols.name + 38, 15, { fontSize: 15.5, fontWeight: 600, color: C.ink })}>{name}</span>
             <span style={at(cols.grade, 15, { fontSize: 15.5, color: C.ink })}>{grade}</span>
-            <span style={at(cols.trust, 15, { fontSize: 15.5, color: C.inkSoft })}>No placement</span>
-            {(i === 5 || i === 10) && <div style={at(cols.notes, 13)}><Pill text="LTFT 80%" tone="teal" /></div>}
+            <span style={at(cols.trust, 15, { fontSize: 15.5, color: C.inkSoft })}>Unallocated</span>
+            <span style={at(cols.start, 15, { fontSize: 15.5, color: C.inkSoft })}>{STARTED[grade]}</span>
+            {(i === 5 || i === 10) && <div style={at(cols.tags, 13)}><Pill text="LTFT 80%" tone="teal" /></div>}
           </div>
         );
       })}
@@ -298,7 +308,7 @@ function Film({ showCaptions }) {
         <Cursor t={t} path={CURSOR} clicks={CLICKS} />
       </Camera>
       <Captions t={t} list={CAPTIONS} show={showCaptions} />
-      <TitleCard t={t} heading="Your programme at a glance" kicker="Product tour · the dashboard" />
+      <TitleCard t={t} heading="The dashboard" kicker="Product tour · 1 of 11" />
       <EndCard t={t} inAt={70.2} />
     </FilmRoot>
   );

@@ -1,10 +1,9 @@
 // Compiled from chapter2-allocate.jsx by scripts/site/site_compile_videos.js - edit the .jsx, not this.
 // Adept walkthrough — Chapter 2: "Allocating trainees to trusts" (68s)
 // Scene code for the animations.jsx engine. Exposes window.AdeptAllocateVideo.
-// Redrawn 7 Oct 2026 for the app's redesign: the trust page is a banner in the
-// trust's colour, Manage allocations full width beside it, a period switcher
-// over roster tiles sorted by surname, and the Trust details panel (Capacity,
-// Slots allocated, Head count, Total WTE). Uses the shared kit.
+// Redrawn 21 Dec 2026 to match the app: the trust's name with its colour
+// swatch, the action buttons beside it, a rotation switcher over the roster
+// (by surname) and the Trust details card. Uses the shared kit.
 /* global React */
 (() => {
   const {
@@ -41,25 +40,25 @@
     card,
     btnPrimary,
     btnOutline,
-    trustColour
+    Swatch
   } = window.AdeptKit;
 
   // ── Layout (window coordinates; film = window + WIN.x / WIN.y) ──────────────
   const CX = SB_W + PAD; // content left (272)
   const CW = WIN.w - SB_W - 2 * PAD; // content width (1404)
-  const RW = 320; // right column (actions + panels)
+  const RW = 340; // right column (actions + panels)
   const RX = CX + CW - RW; // 1356
   const LW = CW - RW - 24; // left column (1060)
   const BAN_Y = 88,
-    BAN_H = 92;
-  const SW_Y = 276; // period switcher row
-  const TILE_Y = 336,
+    BAN_H = 96;
+  const SW_Y = 208; // rotation switcher row
+  const TILE_Y = 272,
     TILE_H = 128,
     TILE_STEP = 140,
     COLS = 5,
     TGAP = 13;
   const TILE_W = (LW - (COLS - 1) * TGAP) / COLS;
-  const SHEET_TOP = 330;
+  const SHEET_TOP = 404;
   const SH_PAD = 28,
     SH_LW = Math.round((WIN.w - 2 * SH_PAD) * 0.4),
     SH_GAP = 32;
@@ -74,22 +73,25 @@
     x: WIN.x + x - 6,
     y: WIN.y + y - 4
   });
-  const MANAGE = tip(RX + RW / 2, BAN_Y + 22);
+  const BW = (RW - 8) / 2; // the two buttons on the top row
+  const MANAGE = tip(RX + BW / 2, BAN_Y + 22);
   const TICK0 = tip(SH_RX + 21, LIST_Y + SROW / 2);
   const TICK1 = tip(SH_RX + 21, LIST_Y + SROW + SROW / 2);
-  const ALLOC = tip(WIN.w - SH_PAD - 68, LIST_Y + 5 * SROW + 42);
-  const NEXT = tip(CX + 40 + 130 + 20, SW_Y + 20);
+  const FOOT_Y = LIST_Y + 5 * SROW + 20,
+    FOOT_W = (WIN.w - 2 * SH_PAD - 24) / 5;
+  const ALLOC = tip(WIN.w - SH_PAD - FOOT_W, FOOT_Y + 22);
+  const NEXT = tip(CX + 44 + 130 + 22, SW_Y + 22);
 
   // ── Data ─────────────────────────────────────────────────────────────────────
   // Roster for Aug 2026, sorted by surname (the app's order). wte < 1 is LTFT.
-  const AUG = [['Chidi Adeyemi', 'CT2'], ['Jonah Bekele', 'ST5', 0.8], ['Eilis Brennan', 'CT1'], ['Nadia Carter', 'ST4'], ['Owen Dale', 'CT3'], ['Grace Ellison', 'ST6'], ['Farah Fenwick', 'CT1'], ['Lucy Hughes', 'ST6'], ['Pervez Iqbal', 'ST5'], ['Harleen Kaur', 'ST4', 0.6], ['Isaac Lowe', 'CT2'], ['David Marsh', 'CT3'], ['Priya Nair', 'ST7'], ['Ben Oduya', 'CT1'], ['Sam Pearce', 'ST5'], ['Ruth Quinn', 'CT2'], ['Amir Rahman', 'ST4'], ['Holly Shaw', 'CT1'], ['Ella Thornton', 'ST6'], ['Tom Whitfield', 'ST7']];
+  const AUG = [['Chidi Adeyemi', 'CT2'], ['Jonah Bekele', 'ST5', 0.8], ['Eilis Brennan', 'CT1'], ['Nadia Carter', 'ST4'], ['Owen Dale', 'CT3'], ['Grace Ellison', 'ST6'], ['Farah Fenwick', 'CT1'], ['Lucy Hughes', 'ST6'], ['Pervez Iqbal', 'ST5'], ['Harleen Kaur', 'ST4', 0.6], ['Isaac Lowe', 'CT2'], ['David Marsh', 'CT3'], ['Priya Nair', 'ST7'], ['Ben Oduya', 'CT1'], ['Sam Pearce', 'ST5'], ['Ruth Quinn', 'CT2'], ['Amir Rahman', 'ST4'], ['Holly Shaw', 'CT1'], ['Ella Thornton', 'ST6'], ['Tom Whitfield', 'ST7'], ['Hugo Wicks', 'CT2', 0.6], ['Nia Williams', 'ST4'], ['Joel Winter', 'ST5'], ['Asha Wren', 'CT3', 0.6], ['Leo Young', 'CT1'], ['Rosa Yates', 'ST6', 0.6], ['Imran Yusuf', 'CT2'], ['Beth Zane', 'ST4', 0.6], ['Kai Zeller', 'CT3'], ['Mei Zhang', 'ST5', 0.6]];
   const NEW = {
     'Ada Okafor': ['Ada Okafor', 'CT2'],
     'Ravi Singh': ['Ravi Singh', 'ST4', 0.6]
   };
   const surname = n => n.split(' ').slice(-1)[0];
   const AUG_AFTER = [...AUG, NEW['Ada Okafor'], NEW['Ravi Singh']].sort((a, b) => surname(a[0]).localeCompare(surname(b[0])));
-  const FEB = [['Zara Ahmed', 'CT1'], ['Jonah Bekele', 'ST6', 0.8], ['Eilis Brennan', 'CT1'], ['Nadia Carter', 'ST4'], ['Grace Ellison', 'ST6'], ['Farah Fenwick', 'CT2'], ['Lucy Hughes', 'ST7'], ['Harleen Kaur', 'ST4', 0.6], ['Isaac Lowe', 'CT2'], ['Ada Okafor', 'CT2'], ['Sam Pearce', 'ST5'], ['Ruth Quinn', 'CT2'], ['Amir Rahman', 'ST5'], ['Holly Shaw', 'CT1'], ['Ravi Singh', 'ST4', 0.6], ['Ella Thornton', 'ST6'], ['Kit Vaughan', 'CT1'], ['Nia Williams', 'ST4'], ['Leo Young', 'CT1'], ['Mei Zhang', 'ST5']];
+  const FEB = [['Zara Ahmed', 'CT1'], ['Jonah Bekele', 'ST6', 0.8], ['Eilis Brennan', 'CT1'], ['Nadia Carter', 'ST4'], ['Grace Ellison', 'ST6'], ['Farah Fenwick', 'CT2'], ['Lucy Hughes', 'ST7'], ['Harleen Kaur', 'ST4', 0.6], ['Isaac Lowe', 'CT2'], ['Ada Okafor', 'CT2'], ['Sam Pearce', 'ST5'], ['Ruth Quinn', 'CT2'], ['Amir Rahman', 'ST5'], ['Holly Shaw', 'CT1'], ['Ravi Singh', 'ST4', 0.6], ['Ella Thornton', 'ST6'], ['Kit Vaughan', 'CT1'], ['Hugo Wicks', 'CT2', 0.6], ['Nia Williams', 'ST4'], ['Joel Winter', 'ST5'], ['Asha Wren', 'CT3', 0.6], ['Leo Young', 'CT1'], ['Rosa Yates', 'ST6', 0.8], ['Imran Yusuf', 'CT2'], ['Beth Zane', 'ST4'], ['Kai Zeller', 'CT3'], ['Luca Zeni', 'CT1'], ['Mei Zhang', 'ST5'], ['Ola Zidane', 'CT1']];
   const ALREADY = [['Chidi Adeyemi', 'CT2'], ['Jonah Bekele', 'ST5', 0.8], ['Eilis Brennan', 'CT1']];
   const AVAILABLE = [['Ada Okafor', 'CT2'], ['Ravi Singh', 'ST4', 0.6], ['Michael Doyle', 'CT1'], ['Sanjay Patel', 'CT3'], ['Lena Novak', 'ST6']];
 
@@ -101,7 +103,7 @@
     NEXT_AT = 45.0,
     SWITCH_AT = 45.2;
   const CLICKS = [17.0, SEL0, SEL1, ALLOC_AT, NEXT_AT];
-  const CAPTIONS = [[6.6, 12.8, 'Open a trust — its roster and capacity for the period.'], [13.6, 17.2, 'Allocating takes one sheet, not a spreadsheet.'], [19.2, 25.6, 'Who’s already here, and who’s available.'], [26.4, 32.4, 'Tap to select — an LTFT trainee counts at their WTE.'], [35.4, 41.6, 'Capacity, head count and WTE update instantly.'], [43.5, 49.5, 'Future rotations plan the same way — change the period.'], [51.5, 57.2, 'Every trust, every period, correctly counted.']];
+  const CAPTIONS = [[6.6, 12.8, 'A trust’s page lists everyone there this rotation.'], [13.6, 17.2, 'Manage allocations is where you add people.'], [19.2, 25.6, 'Tick the trainees you want to place here.'], [26.4, 32.4, 'The count goes up as you choose.'], [35.4, 41.6, 'Save, and the trust’s figures change to match.'], [43.5, 49.5, 'Future rotations are planned on the same page.']];
   const CAM = [{
     t: 0.0,
     x: 960,
@@ -119,14 +121,14 @@
     z: 1.05
   }, {
     t: 14.8,
-    x: 1290,
-    y: 330,
-    z: 1.34
+    x: 1084,
+    y: 450,
+    z: 1.3
   }, {
     t: 17.2,
-    x: 1290,
-    y: 334,
-    z: 1.34
+    x: 1084,
+    y: 454,
+    z: 1.3
   }, {
     t: 18.8,
     x: 960,
@@ -139,24 +141,24 @@
     z: 1.12
   }, {
     t: 35.0,
-    x: 1084,
-    y: 596,
+    x: 1040,
+    y: 500,
     z: 1.2
   }, {
     t: 41.4,
-    x: 1084,
-    y: 600,
+    x: 1040,
+    y: 504,
     z: 1.2
   }, {
     t: 43.2,
     x: 1000,
-    y: 520,
-    z: 1.22
+    y: 490,
+    z: 1.18
   }, {
     t: 49.4,
     x: 1004,
-    y: 524,
-    z: 1.22
+    y: 494,
+    z: 1.18
   }, {
     t: 51.4,
     x: 960,
@@ -272,9 +274,9 @@
     }, {
       at: SWITCH_AT,
       period: 'Feb 2027',
-      alloc: '25',
-      head: '27',
-      wte: '24.6'
+      alloc: '28',
+      head: '29',
+      wte: '27.0'
     }];
     let cur = states[0],
       prev = states[0];
@@ -312,7 +314,7 @@
         width: TILE_W,
         height: TILE_H,
         border: `1px solid ${hl > 0.01 ? C.success : C.line}`,
-        borderRadius: 8,
+        borderRadius: 4,
         background: hl > 0.01 ? `rgba(4,120,87,${0.08 * hl})` : '#fff',
         display: 'flex',
         flexDirection: 'column',
@@ -397,7 +399,7 @@
     } = stateAt(t);
     const pulse = t >= CLOSE_AT && t < 41.4 ? Math.max(0, Math.sin((t - CLOSE_AT) * 2.4)) : 0;
     const fig = (label, from, to, i) => /*#__PURE__*/React.createElement("div", {
-      style: at(24 + i % 2 * 136, 132 + Math.floor(i / 2) * 68, {
+      style: at(24 + i % 2 * 146, 132 + Math.floor(i / 2) * 68, {
         lineHeight: 1.2
       })
     }, /*#__PURE__*/React.createElement("div", {
@@ -422,30 +424,26 @@
     return /*#__PURE__*/React.createElement("div", {
       style: at(RX, SW_Y, card({
         width: RW,
-        height: 330
+        height: 280
       }))
     }, /*#__PURE__*/React.createElement("div", {
-      style: at(24, 26, {
+      style: at(24, 21, {
         fontSize: 17,
         fontWeight: 600,
         color: C.ink
       })
     }, "Trust details"), /*#__PURE__*/React.createElement("div", {
-      style: at(RW - 146, 10, {
-        display: 'flex',
-        alignItems: 'center',
-        gap: 8,
+      style: at(RW - 24 - 136, 16, btnOutline(false, {
         height: 32,
-        padding: '0 12px',
-        borderRadius: 8,
-        background: C.soft,
-        fontSize: 15,
-        color: C.ink
-      })
+        width: 136,
+        padding: 0,
+        gap: 8,
+        fontSize: 14.5
+      }))
     }, /*#__PURE__*/React.createElement(Icon, {
       name: "edit",
       size: 14,
-      color: C.ink
+      color: C.navy
     }), "Edit capacity"), /*#__PURE__*/React.createElement("div", {
       style: at(24, 62, {
         width: RW - 48,
@@ -461,7 +459,7 @@
       style: {
         color: C.inkSoft
       }
-    }, "College tutors"), /*#__PURE__*/React.createElement("span", {
+    }, "College Tutors"), /*#__PURE__*/React.createElement("span", {
       style: {
         marginLeft: 'auto',
         color: C.ink
@@ -471,16 +469,7 @@
         width: RW - 48,
         borderTop: `1px solid ${C.line}`
       })
-    }), fig('Capacity', '32', '32', 0), fig('Slots allocated', prev.alloc, cur.alloc, 1), fig('Head count', prev.head, cur.head, 2), fig('Total WTE', prev.wte, cur.wte, 3), /*#__PURE__*/React.createElement("div", {
-      style: at(24, 268, {
-        width: RW - 48,
-        borderTop: `1px solid ${C.line}`,
-        paddingTop: 10,
-        fontSize: 13.5,
-        lineHeight: 1.35,
-        color: C.inkSoft
-      })
-    }, "Slot shares count by your region\u2019s rule, so slots can differ from head count."));
+    }), fig('Capacity', '32', '32', 0), fig('Slots allocated', prev.alloc, cur.alloc, 1), fig('Head count', prev.head, cur.head, 2), fig('Total WTE', prev.wte, cur.wte, 3));
   }
   function TrustScreen({
     t
@@ -492,12 +481,11 @@
     } = stateAt(t);
     const pressManage = t >= 17.0 && t < 17.3;
     const pressNext = t >= NEXT_AT && t < NEXT_AT + 0.25;
-    const col = trustColour(TRUST);
     return /*#__PURE__*/React.createElement("div", {
       style: {
         position: 'absolute',
         inset: 0,
-        background: '#fff'
+        background: C.ground
       }
     }, /*#__PURE__*/React.createElement(Sidebar, {
       active: "Trusts"
@@ -516,94 +504,79 @@
         left: 0,
         top: -TB_H,
         right: 0,
-        height: 1200
+        height: 1400
       }
     }, /*#__PURE__*/React.createElement("div", {
       style: at(CX, BAN_Y, {
         width: LW,
-        height: BAN_H,
-        borderRadius: 8,
-        border: `1px solid ${col}66`,
-        background: `${col}0F`
+        height: BAN_H
       })
     }, /*#__PURE__*/React.createElement("div", {
-      style: at(16, 24)
+      style: at(16, 12)
     }, /*#__PURE__*/React.createElement(Square, {
-      icon: "back",
-      size: 44
+      icon: "back"
     })), /*#__PURE__*/React.createElement("div", {
-      style: at(LW - 60, 24)
+      style: at(LW - 60, 12)
     }, /*#__PURE__*/React.createElement(Square, {
-      icon: "next",
-      size: 44
+      icon: "next"
     })), /*#__PURE__*/React.createElement("div", {
       style: {
         position: 'absolute',
         left: 80,
         right: 80,
-        top: 14,
+        top: 8,
         textAlign: 'center'
       }
     }, /*#__PURE__*/React.createElement("div", {
       style: {
-        fontSize: 28,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 12,
+        fontSize: 26,
         fontWeight: 500,
         color: C.ink
       }
-    }, TRUST), /*#__PURE__*/React.createElement("div", {
+    }, /*#__PURE__*/React.createElement(Swatch, {
+      name: TRUST,
+      size: 14
+    }), TRUST), /*#__PURE__*/React.createElement("div", {
       style: {
         fontSize: 15,
         color: C.inkSoft,
-        marginTop: 4
+        marginTop: 8
       }
     }, "Caldermere General Hospital, St Bede\u2019s Wing"))), /*#__PURE__*/React.createElement("div", {
       style: at(RX, BAN_Y, btnPrimary(pressManage, {
-        width: RW
+        width: BW,
+        padding: 0
       }))
-    }, /*#__PURE__*/React.createElement(Icon, {
-      name: "people",
-      size: 18,
-      color: "#fff"
-    }), "Manage allocations"), /*#__PURE__*/React.createElement("div", {
+    }, "Manage allocations"), /*#__PURE__*/React.createElement("div", {
+      style: at(RX + BW + 8, BAN_Y, btnOutline(false, {
+        width: BW,
+        padding: 0
+      }))
+    }, "Add visiting trainee"), /*#__PURE__*/React.createElement("div", {
       style: at(RX, BAN_Y + 52, btnOutline(false, {
         width: RW
-      }))
-    }, /*#__PURE__*/React.createElement(Icon, {
-      name: "plus",
-      size: 16,
-      color: C.navy
-    }), "Add visiting trainee"), /*#__PURE__*/React.createElement("div", {
-      style: at(RX, BAN_Y + 104, btnOutline(false, {
-        width: (RW - 8) / 2
       }))
     }, /*#__PURE__*/React.createElement(Icon, {
       name: "edit",
       size: 16,
       color: C.navy
     }), "Edit trust"), /*#__PURE__*/React.createElement("div", {
-      style: at(RX + (RW + 8) / 2, BAN_Y + 104, btnOutline(false, {
-        width: (RW - 8) / 2
-      }))
-    }, /*#__PURE__*/React.createElement(Icon, {
-      name: "x",
-      size: 16,
-      color: C.navy
-    }), "Delete trust"), /*#__PURE__*/React.createElement("div", {
       style: at(CX, SW_Y)
     }, /*#__PURE__*/React.createElement(PeriodSwitcher, {
       label: /*#__PURE__*/React.createElement(Flip, {
         from: prev.period,
         to: cur.period,
         p: p,
-        style: {
-          fontSize: 18,
-          fontWeight: 500
-        }
+        style: {}
       }),
       pressNext: pressNext,
       minW: 130
     })), /*#__PURE__*/React.createElement("div", {
-      style: at(CX + LW - 82, SW_Y + 1)
+      style: at(CX + 44 + 130 + 44 + 12, SW_Y)
     }, /*#__PURE__*/React.createElement(ViewToggle, {
       grid: true
     })), /*#__PURE__*/React.createElement(Roster, {
@@ -611,7 +584,7 @@
     }), /*#__PURE__*/React.createElement(DetailsPanel, {
       t: t
     }), /*#__PURE__*/React.createElement("div", {
-      style: at(RX, SW_Y + 346, card({
+      style: at(RX, SW_Y + 296, card({
         width: RW,
         height: 132,
         padding: '22px 24px'
@@ -631,13 +604,16 @@
         lineHeight: 1.35
       }
     }, "Cardiac, neuro, obstetrics, paediatrics and regional.")), /*#__PURE__*/React.createElement("div", {
-      style: at(RX, SW_Y + 494, card({
+      style: at(RX, SW_Y + 444, card({
         width: RW,
         height: 108,
         padding: '22px 24px'
       }))
     }, /*#__PURE__*/React.createElement(SectionTitle, {
-      text: "Special interest areas"
+      text: "Special interest areas",
+      style: {
+        fontSize: 17
+      }
     }), /*#__PURE__*/React.createElement("div", {
       style: {
         borderTop: `1px solid ${C.line}`,
@@ -647,7 +623,7 @@
         color: C.ink
       }
     }, "Regional anaesthesia")))), /*#__PURE__*/React.createElement(TopBar, {
-      title: "Hospital detail",
+      title: "Trust",
       back: true
     }), /*#__PURE__*/React.createElement(Sheet, {
       t: t
@@ -759,8 +735,7 @@
         width: WIN.w,
         height: WIN.h - SHEET_TOP,
         background: '#fff',
-        borderRadius: '16px 16px 0 0',
-        boxShadow: '0 -12px 40px rgba(19,39,63,.18)'
+        borderRadius: '4px 4px 0 0'
       })
     }), /*#__PURE__*/React.createElement("div", {
       style: at(SH_PAD, SHEET_TOP + 22, {
@@ -772,7 +747,7 @@
         fontWeight: 600,
         color: C.ink
       }
-    }, "Update allocations"), /*#__PURE__*/React.createElement("div", {
+    }, "Manage allocations"), /*#__PURE__*/React.createElement("div", {
       style: {
         fontSize: 15,
         color: C.inkSoft
@@ -801,13 +776,13 @@
         color: C.ink,
         fontSize: 17
       }
-    }, "28"), " allocated \xB7 ", /*#__PURE__*/React.createElement("b", {
+    }, "30"), " allocated \xB7 ", /*#__PURE__*/React.createElement("b", {
       style: {
         fontWeight: 600,
         color: C.ink,
         fontSize: 17
       }
-    }, "27.4"), " WTE"), n > 0 && /*#__PURE__*/React.createElement("span", {
+    }, "27.4"), " WTE \xB7 28 of 32 slots"), n > 0 && /*#__PURE__*/React.createElement("span", {
       style: {
         color: C.navy
       }
@@ -827,7 +802,7 @@
         fontWeight: 500,
         color: C.inkSoft
       })
-    }, "Already at this trust (28)"), /*#__PURE__*/React.createElement("div", {
+    }, "Already at this trust"), /*#__PURE__*/React.createElement("div", {
       style: at(SH_PAD, LIST_Y, {
         width: SH_LW,
         borderTop: `1px solid ${C.line}`
@@ -849,19 +824,13 @@
         fontSize: 15,
         color: C.inkSoft
       })
-    }, "and 25 more"), /*#__PURE__*/React.createElement("div", {
-      style: at(SH_PAD, LIST_Y + 3 * SROW + 52, btnOutline(false))
-    }, /*#__PURE__*/React.createElement(Icon, {
-      name: "swap",
-      size: 16,
-      color: C.navy
-    }), "Transfer trainees from previous period"), /*#__PURE__*/React.createElement("div", {
+    }, "and 27 more"), /*#__PURE__*/React.createElement("div", {
       style: at(SH_RX, LIST_Y - 32, {
         fontSize: 15,
         fontWeight: 500,
         color: C.inkSoft
       })
-    }, "Available trainees (12)"), /*#__PURE__*/React.createElement("div", {
+    }, "Available trainees"), /*#__PURE__*/React.createElement("div", {
       style: at(SH_RX, LIST_Y, {
         width: SH_RW,
         borderTop: `1px solid ${C.line}`
@@ -893,20 +862,28 @@
         }, "Unallocated")
       });
     }), /*#__PURE__*/React.createElement("div", {
-      style: at(WIN.w - SH_PAD - 246, LIST_Y + 5 * SROW + 20, {
+      style: at(0, FOOT_Y - 12, {
+        width: WIN.w,
+        borderTop: `1px solid ${C.line}`
+      })
+    }), /*#__PURE__*/React.createElement("div", {
+      style: at(SH_PAD, FOOT_Y, {
         display: 'flex',
-        gap: 10
+        gap: 12
       })
     }, /*#__PURE__*/React.createElement("div", {
       style: btnOutline(false, {
-        width: 100
+        width: FOOT_W
       })
     }, "Cancel"), /*#__PURE__*/React.createElement("div", {
-      style: btnPrimary(pressAlloc, {
-        width: 136,
-        background: n ? C.navy : C.field
+      style: btnOutline(false, {
+        width: 2 * FOOT_W
       })
-    }, "Allocate (", n, ")"))));
+    }, "Same as last rotation"), /*#__PURE__*/React.createElement("div", {
+      style: btnPrimary(pressAlloc, {
+        width: 2 * FOOT_W
+      })
+    }, "Save changes"))));
   }
 
   // ── Film ─────────────────────────────────────────────────────────────────────
@@ -932,7 +909,7 @@
     }), /*#__PURE__*/React.createElement(TitleCard, {
       t: t,
       heading: "Allocating trainees to trusts",
-      kicker: "Product tour \xB7 allocations"
+      kicker: "Product tour \xB7 2 of 11"
     }), /*#__PURE__*/React.createElement(EndCard, {
       t: t,
       inAt: 58.5

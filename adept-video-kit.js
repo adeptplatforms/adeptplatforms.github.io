@@ -2,11 +2,12 @@
 // Adept video kit — shared chrome + helpers for all walkthrough chapters.
 // Load AFTER animations.jsx. Exposes window.AdeptKit.
 //
-// Redrawn 7 Oct 2026 for the app's redesign: a white page on a pale sidebar,
-// sections divided by space and hairlines (cards only where the app has
-// them), sentence-case headings, Inter never heavier than semibold (600),
-// trust colours as small swatches and bars beside the name. Sizes are the
-// app's own at 1440 px: the film's window draws the same 248 px sidebar.
+// Redrawn 21 Dec 2026 for the app as it is now: one warm ground for the page
+// and the sidebar, white cards on it, sections divided by space and
+// hairlines, sentence-case headings, Instrument Sans never heavier than
+// semibold (600), outlined tags, no shadows, trust colours as small swatches
+// and bars beside the name. Sizes are the app's own at 1440 px: the film's
+// window draws the same 248 px sidebar.
 /* global React */
 (() => {
   const {
@@ -14,19 +15,22 @@
     clamp
   } = window;
 
-  // The app's light theme (flutter_flow_theme.dart) plus the older names the
+  // The app's light theme (lib/ui/adept_theme.dart) plus the older names the
   // chapters used, mapped onto it.
   const C = {
     navy: '#1E3A5F',
     navyDeep: '#13273F',
-    ink: '#161F2E',
+    ink: '#0B1E3A',
     inkSoft: '#55617A',
-    line: '#E1E6EE',
+    line: '#DCDCD5',
     paper: '#FFFFFF',
-    soft: '#F1F4F8',
-    backdrop: '#E4EAF2',
+    ground: '#F4F4F0',
+    soft: '#F4F4F0',
+    backdrop: '#DCDCD5',
+    winLine: '#B9B9B0',
+    // the film window's own edge
     field: '#7F8A9D',
-    activeTint: 'rgba(30,58,95,.12)',
+    activeTint: 'rgba(30,58,95,.16)',
     hover: 'rgba(30,58,95,.05)',
     success: '#047857',
     successFill: 'rgba(4,120,87,.12)',
@@ -62,14 +66,16 @@
     'Ousegate Teaching': '#7C3AED'
   };
   const trustColour = name => TRUST[name] || '#64748B';
-  const FONT = "'Inter', system-ui, sans-serif";
-  const FONT_T = "'Inter Tight', 'Inter', system-ui, sans-serif"; // the wordmark only
+  const FONT = "'Instrument Sans', system-ui, sans-serif";
+  // The app's corners (kRadiusSurface, kRadiusChip).
+  const R = 4,
+    RT = 3;
   const WIN = {
     x: 110,
     y: 64,
     w: 1700,
     h: 952,
-    r: 16
+    r: 8
   };
   const SB_W = 248,
     TB_H = 64,
@@ -78,10 +84,19 @@
   const CIW = WIN.x + WIN.w - PAD - CIX;
   const CARD_W = (CIW - 3 * 20) / 4;
   const ICONS = {
+    home: 'M3 8.500L9 3l6 5.500V15H3zM7.500 15v-4h3v4',
+    alert: 'M9 16A7 7 0 109 2a7 7 0 000 14zM9 5.500v4M9 12.500h.01',
+    book: 'M9 4.500C7 3.300 4.500 3 2 3v11c2.500 0 5 .3 7 1.500 2-1.200 4.500-1.500 7-1.500V3c-2.500 0-5 .3-7 1.500zM9 4.500v11',
     grid: 'M3 3h5v5H3zM10 3h5v5h-5zM3 10h5v5H3zM10 10h5v5h-5z',
     tasks: 'M3 4h9M3 9h9M3 14h6M14 3l1.5 1.5L18 2',
     people: 'M6.5 8a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM12.5 9a2 2 0 100-4M2 15c0-2.5 2-4 4.5-4s4.5 1.5 4.5 4M12 11.5c2 .3 3.5 1.6 3.5 3.5',
     building: 'M3 15V4l6-2v13M9 15V6l6 2v7M2 15h14M6 6h.01M6 9h.01M12 10h.01M12 12h.01',
+    trust: 'M3 3h12v12H3zM9 6v6M6 9h6',
+    arcp: 'M3 4h12v11H3zM3 7.5h12M6 2.5V5M12 2.5V5M6.5 11l2 1.8 3.2-3.3',
+    group: 'M9 8a2 2 0 100-4 2 2 0 000 4zM4 9.5a1.4 1.4 0 100-2.8 1.4 1.4 0 000 2.8zM14 9.5a1.4 1.4 0 100-2.8 1.4 1.4 0 000 2.8zM5.5 14c0-2 1.500-3.200 3.500-3.200s3.500 1.200 3.500 3.200M1.500 13.500c0-1.300.9-2.200 2.300-2.200M16.500 13.500c0-1.300-.9-2.200-2.300-2.200',
+    trend: 'M2.500 13.500l4-4.500 3 3 6-7',
+    bell: 'M9 2.500a4 4 0 00-4 4c0 4-1.500 5.500-1.500 5.500h11S13 10.500 13 6.500a4 4 0 00-4-4zM7.500 14.500a1.500 1.500 0 003 0',
+    collapse: 'M2.500 5h9M2.500 9h7M2.500 13h9M16 6l-3 3 3 3',
     clipboard: 'M6 3h6v2H6zM5 4H4v12h10V4h-1M7 9h4M7 12h4',
     calendar: 'M3 5h12v10H3zM3 8h12M6 3v3M12 3v3',
     door: 'M4 16V3h8v13M2 16h14M10 9h.01',
@@ -140,7 +155,7 @@
   function Tile({
     size = 30,
     fs = 18,
-    r = 7,
+    r = R,
     inv
   }) {
     return /*#__PURE__*/React.createElement("div", {
@@ -153,7 +168,7 @@
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        fontFamily: FONT_T,
+        fontFamily: FONT,
         fontWeight: 600,
         fontSize: fs,
         flexShrink: 0
@@ -167,11 +182,15 @@
     style
   }) {
     if (from === to || p >= 1) return /*#__PURE__*/React.createElement("div", {
-      style: style
+      style: {
+        whiteSpace: 'nowrap',
+        ...style
+      }
     }, to);
     return /*#__PURE__*/React.createElement("div", {
       style: {
         position: 'relative',
+        whiteSpace: 'nowrap',
         ...style
       }
     }, /*#__PURE__*/React.createElement("div", {
@@ -202,11 +221,12 @@
   }
 
   // ── Chrome ───────────────────────────────────────────────────────────────────
-  const NAV = [['grid', 'Dashboard'], ['people', 'Trainees'], ['building', 'Trusts'], ['tasks', 'Tasks'], ['clipboard', 'ARCPs'], ['door', 'Meetings'], ['cap', 'Teaching'], ['chart', 'Summaries'], ['doc', 'Reports'], ['mail', 'Invitations'], ['help', 'Help & support']];
-  // The app's sidebar: pale panel, the page you are on in a navy tint with
-  // semibold text, the appearance control and who is signed in at the foot.
+  const NAV = [['grid', 'Dashboard'], ['people', 'Trainees'], ['trust', 'Trusts'], ['tasks', 'Tasks'], ['arcp', 'ARCPs'], ['group', 'Meetings'], ['cap', 'Teaching'], ['chart', 'Summaries'], ['trend', 'Reports'], ['mail', 'Invitations'], ['help', 'Help & support']];
+  // The app's sidebar: on the ground, the page you are on in a navy tint with
+  // semibold navy text, the appearance control and who is signed in at the foot.
   function Sidebar({
     active,
+    items = NAV,
     user = {
       initials: 'EM',
       name: 'Dr E. Marsh',
@@ -236,7 +256,7 @@
       }
     }, /*#__PURE__*/React.createElement(Tile, null), /*#__PURE__*/React.createElement("span", {
       style: {
-        fontFamily: FONT_T,
+        fontFamily: FONT,
         fontWeight: 600,
         fontSize: 24,
         color: C.ink,
@@ -244,13 +264,19 @@
       }
     }, "adept"), /*#__PURE__*/React.createElement("div", {
       style: {
-        marginLeft: 'auto'
+        marginLeft: 'auto',
+        display: 'flex',
+        gap: 16
       }
     }, /*#__PURE__*/React.createElement(Icon, {
-      name: "x",
-      size: 16,
+      name: "bell",
+      size: 18,
       color: C.inkSoft
-    }))), NAV.map(([ic, label]) => {
+    }), /*#__PURE__*/React.createElement(Icon, {
+      name: "collapse",
+      size: 18,
+      color: C.inkSoft
+    }))), items.map(([ic, label]) => {
       const on = label === active;
       return /*#__PURE__*/React.createElement("div", {
         key: label,
@@ -260,10 +286,10 @@
           gap: 14,
           height: 42,
           padding: '0 14px',
-          borderRadius: 8,
+          borderRadius: R,
           marginBottom: 6,
           background: on ? C.activeTint : 'transparent',
-          color: on ? C.ink : C.inkSoft,
+          color: on ? C.navy : C.ink,
           fontSize: 15.5,
           fontWeight: on ? 600 : 400
         }
@@ -281,10 +307,9 @@
     }, /*#__PURE__*/React.createElement("div", {
       style: {
         display: 'flex',
-        border: `1px solid ${C.line}`,
-        borderRadius: 8,
+        border: `1px solid ${C.field}`,
+        borderRadius: R,
         overflow: 'hidden',
-        background: '#fff',
         height: 32
       }
     }, ['gear', 'sun', 'moon'].map((ic, i) => /*#__PURE__*/React.createElement("div", {
@@ -294,7 +319,7 @@
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: i === 0 ? C.activeTint : 'transparent'
+        background: i === 0 ? '#fff' : 'transparent'
       }
     }, /*#__PURE__*/React.createElement(Icon, {
       name: ic,
@@ -342,7 +367,7 @@
       }
     }, user.region)))));
   }
-  // The page header: white, a hairline below, a 22 px semibold title.
+  // The page header: the ground, a hairline below, a 22 px semibold title.
   function TopBar({
     title,
     back,
@@ -355,7 +380,7 @@
         top: 0,
         width: WIN.w - SB_W,
         height: TB_H,
-        background: '#fff',
+        background: C.ground,
         borderBottom: `1px solid ${C.line}`,
         display: 'flex',
         alignItems: 'center',
@@ -419,7 +444,7 @@
       }
     }, children);
   }
-  // The app window: the page is white (the app's secondaryBackground).
+  // The app window, on the app's warm ground.
   function AppWindow({
     children
   }) {
@@ -431,8 +456,8 @@
         width: WIN.w,
         height: WIN.h,
         borderRadius: WIN.r,
-        background: '#fff',
-        boxShadow: '0 24px 70px rgba(19,39,63,0.18), 0 4px 14px rgba(19,39,63,0.08)',
+        background: C.ground,
+        border: `1px solid ${C.winLine}`,
         overflow: 'hidden'
       }
     }, children);
@@ -481,8 +506,7 @@
       viewBox: "0 0 24 24",
       style: {
         transform: `scale(${s})`,
-        transformOrigin: '4px 4px',
-        filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.3))'
+        transformOrigin: '4px 4px'
       }
     }, /*#__PURE__*/React.createElement("path", {
       d: "M5 3l14 8-6.5 1.5L9 19z",
@@ -520,14 +544,13 @@
           position: 'absolute',
           opacity: o,
           transform: `translateY(${(1 - oIn) * 14}px)`,
-          background: 'rgba(15,28,46,0.92)',
+          background: C.ink,
           color: '#fff',
           fontFamily: FONT,
           fontWeight: 500,
           fontSize: 30,
-          letterSpacing: '-0.01em',
-          padding: '16px 34px',
-          borderRadius: 999,
+          padding: '14px 28px',
+          borderRadius: R,
           whiteSpace: 'nowrap'
         }
       }, text);
@@ -548,7 +571,7 @@
       style: {
         position: 'absolute',
         inset: 0,
-        background: C.navy,
+        background: C.ink,
         zIndex: 80,
         opacity: o,
         display: 'flex',
@@ -557,7 +580,7 @@
       }
     }, /*#__PURE__*/React.createElement("div", {
       style: {
-        transform: `scale(${1 + t * 0.004})`,
+        transform: `scale(1)`,
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
@@ -575,10 +598,10 @@
       inv: true,
       size: 84,
       fs: 50,
-      r: 20
+      r: 10
     }), /*#__PURE__*/React.createElement("span", {
       style: {
-        fontFamily: FONT_T,
+        fontFamily: FONT,
         fontWeight: 600,
         fontSize: 72,
         color: '#fff',
@@ -617,7 +640,7 @@
       style: {
         position: 'absolute',
         inset: 0,
-        background: C.navy,
+        background: C.ink,
         zIndex: 80,
         opacity: o,
         display: 'flex',
@@ -630,7 +653,7 @@
         flexDirection: 'column',
         alignItems: 'center',
         gap: 30,
-        transform: `scale(${1 + Math.max(0, t - inAt) * 0.003})`
+        transform: `scale(1)`
       }
     }, /*#__PURE__*/React.createElement("div", {
       style: {
@@ -642,10 +665,10 @@
       inv: true,
       size: 72,
       fs: 43,
-      r: 17
+      r: 9
     }), /*#__PURE__*/React.createElement("span", {
       style: {
-        fontFamily: FONT_T,
+        fontFamily: FONT,
         fontWeight: 600,
         fontSize: 62,
         color: '#fff',
@@ -662,7 +685,7 @@
         maxWidth: 1100,
         lineHeight: 1.3
       }
-    }, "One governed platform for NHS postgraduate medical training."), /*#__PURE__*/React.createElement("div", {
+    }, "Contact us to see it with your own programme."), /*#__PURE__*/React.createElement("div", {
       style: {
         opacity: e2,
         fontSize: 22,
@@ -672,59 +695,53 @@
     }, "support@adept-platforms.com")));
   }
 
-  // ── The redesign's building blocks (lib/flutter_flow/quiet_ui.dart) ─────────
+  // ── The redesign's building blocks (lib/ui/quiet_ui.dart) ─────────
   // Use these rather than inventing a card: the app divides by space and
   // hairlines, and keeps cards for a few framed panels (filters, dialogs,
   // profile sections).
 
-  // A small pill. Tones: 'neutral' (grade), 'success', 'warning', 'error',
-  // 'teal', 'blue', 'purple'. Never uppercase, never heavier than 600.
+  // A tag, as the app draws it: an outline and text in the tone, no fill.
+  // Tones: 'neutral' (grade), 'success', 'warning', 'error', 'teal', 'blue',
+  // 'purple'. Never uppercase.
   const TONES = {
-    neutral: [C.soft, C.ink, C.line],
-    success: [C.successFill, C.success],
-    warning: [C.warningFill, C.warning],
-    error: [C.errorFill, C.error],
-    teal: [C.tealFill, C.teal],
-    blue: [C.blueFill, C.blue],
-    purple: [C.purpleFill, C.purple]
+    neutral: C.ink,
+    success: C.success,
+    warning: C.warning,
+    error: C.error,
+    teal: C.teal,
+    blue: C.blue,
+    purple: C.purple
   };
+  const tag = (color, size) => ({
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: 6,
+    color,
+    border: `1px solid ${color}`,
+    fontSize: size,
+    fontWeight: 500,
+    padding: '2px 8px',
+    borderRadius: RT,
+    whiteSpace: 'nowrap',
+    lineHeight: 1.45
+  });
   function Pill({
     text,
     tone = 'neutral',
     size = 14,
     style
   }) {
-    const [bg, fg, bd] = TONES[tone] || TONES.neutral;
     return /*#__PURE__*/React.createElement("span", {
       style: {
-        display: 'inline-flex',
-        alignItems: 'center',
-        background: bg,
-        color: fg,
-        border: bd ? `1px solid ${bd}` : 'none',
-        fontSize: size,
-        fontWeight: 500,
-        padding: '2px 10px',
-        borderRadius: 999,
-        whiteSpace: 'nowrap',
-        lineHeight: 1.45,
+        ...tag(TONES[tone] || TONES.neutral, size),
         ...style
       }
     }, text);
   }
-  // Kept for the older chapters: a pill from raw colours, now at weight 600.
+  // A tag from a raw colour, for the chapters that name one.
   const chip = (label, bg, color, extra) => /*#__PURE__*/React.createElement("div", {
     style: {
-      display: 'inline-flex',
-      alignItems: 'center',
-      gap: 6,
-      background: bg,
-      color,
-      fontSize: 13,
-      fontWeight: 600,
-      padding: '3px 11px',
-      borderRadius: 999,
-      whiteSpace: 'nowrap',
+      ...tag(color, 13),
       ...extra
     }
   }, label);
@@ -732,10 +749,10 @@
   const card = extra => ({
     background: '#fff',
     border: `1px solid ${C.line}`,
-    borderRadius: 8,
+    borderRadius: R,
     ...extra
   });
-  // Buttons: 44 px high, radius 8, semibold.
+  // Buttons: 44 px high, the app's corners, semibold.
   const btnPrimary = (pressed, extra) => ({
     display: 'inline-flex',
     alignItems: 'center',
@@ -748,9 +765,8 @@
     fontWeight: 600,
     fontSize: 15,
     padding: '0 20px',
-    borderRadius: 8,
-    transform: pressed ? 'scale(0.95)' : 'none',
-    boxShadow: '0 1px 2px rgba(19,39,63,.18)',
+    borderRadius: R,
+    transform: pressed ? 'scale(0.97)' : 'none',
     whiteSpace: 'nowrap',
     ...extra
   });
@@ -767,8 +783,8 @@
     fontWeight: 500,
     fontSize: 15,
     padding: '0 18px',
-    borderRadius: 8,
-    transform: pressed ? 'scale(0.95)' : 'none',
+    borderRadius: R,
+    transform: pressed ? 'scale(0.97)' : 'none',
     whiteSpace: 'nowrap',
     ...extra
   });
@@ -782,14 +798,14 @@
       style: {
         display: 'inline-flex',
         alignItems: 'center',
-        height: 32,
-        padding: '0 13px',
-        borderRadius: 999,
+        height: 36,
+        padding: '0 12px',
+        borderRadius: RT,
         background: on ? C.navy : '#fff',
         color: on ? '#fff' : C.ink,
         border: `1px solid ${on ? C.navy : C.field}`,
         fontSize: 15,
-        fontWeight: on ? 600 : 400,
+        fontWeight: on ? 500 : 400,
         whiteSpace: 'nowrap',
         ...style
       }
@@ -983,13 +999,42 @@
       size: 10
     }), name);
   }
-  // Capacity bar in the trust's own colour on a pale track.
+  // Capacity bar in the trust's own colour on a pale track. Over capacity, a
+  // tick marks the capacity and the rest is red, as in the app.
   function CapBar({
     value,
     cap,
     color,
     width = 160
   }) {
+    if (value > cap) {
+      const c = width * cap / value;
+      return /*#__PURE__*/React.createElement("div", {
+        style: {
+          position: 'relative',
+          width,
+          height: 6,
+          borderRadius: 3,
+          background: C.error
+        }
+      }, /*#__PURE__*/React.createElement("div", {
+        style: {
+          width: c,
+          height: 6,
+          borderRadius: '3px 0 0 3px',
+          background: color
+        }
+      }), /*#__PURE__*/React.createElement("div", {
+        style: {
+          position: 'absolute',
+          left: c - 1,
+          top: -4,
+          width: 2,
+          height: 14,
+          background: C.ink
+        }
+      }));
+    }
     const pct = Math.max(0, Math.min(value / cap, 1));
     return /*#__PURE__*/React.createElement("div", {
       style: {
@@ -1008,22 +1053,19 @@
       }
     }));
   }
-  // Initials avatar: a filled circle with white semibold initials.
-  const AVATAR = ['#1E3A5F', '#0F766E', '#1D4ED8', '#13273F', '#475569', '#0E7490'];
+  // Initials avatar: a stone circle with ink initials.
   function Avatar({
     name,
-    size = 32,
-    i
+    size = 32
   }) {
     const initials = name.replace(/^Dr\.? /, '').split(' ').map(s => s[0]).join('').replace('.', '').slice(0, 2);
-    const k = i !== undefined ? i : [...name].reduce((a, c) => a + c.charCodeAt(0), 0);
     return /*#__PURE__*/React.createElement("div", {
       style: {
         width: size,
         height: size,
         borderRadius: size / 2,
-        background: AVATAR[k % AVATAR.length],
-        color: '#fff',
+        background: C.line,
+        color: C.ink,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -1033,17 +1075,17 @@
       }
     }, initials);
   }
-  // A 40 x 40 square button with a 3:1 outline (period switcher, toggles).
+  // A 44 x 44 square button with a 3:1 outline (period switcher, toggles).
   function Square({
     icon,
     pressed,
-    size = 40
+    size = 44
   }) {
     return /*#__PURE__*/React.createElement("div", {
       style: {
         width: size,
         height: size,
-        borderRadius: 8,
+        borderRadius: R,
         border: `1px solid ${C.field}`,
         background: pressed ? C.activeTint : '#fff',
         display: 'flex',
@@ -1062,7 +1104,8 @@
     label,
     pressPrev,
     pressNext,
-    minW = 130
+    minW = 130,
+    w
   }) {
     return /*#__PURE__*/React.createElement("div", {
       style: {
@@ -1075,6 +1118,7 @@
     }), /*#__PURE__*/React.createElement("div", {
       style: {
         minWidth: minW,
+        width: w,
         padding: '0 10px',
         textAlign: 'center',
         fontSize: 15,
@@ -1092,8 +1136,8 @@
   }) {
     const half = (ic, on) => /*#__PURE__*/React.createElement("div", {
       style: {
-        width: 40,
-        height: 38,
+        width: 44,
+        height: 42,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -1108,7 +1152,7 @@
       style: {
         display: 'flex',
         border: `1px solid ${C.field}`,
-        borderRadius: 8,
+        borderRadius: R,
         overflow: 'hidden'
       }
     }, half('list', !grid), half('tiles', grid));
@@ -1122,6 +1166,7 @@
       style: {
         width: size,
         height: size,
+        flexShrink: 0,
         borderRadius: 3,
         border: `1.5px solid ${on ? C.navy : C.field}`,
         background: on ? C.navy : '#fff',
@@ -1136,7 +1181,7 @@
       sw: 2.2
     }));
   }
-  // A search field (44 px, pale fill, field outline).
+  // A search field (44 px, white, field outline).
   function SearchField({
     text = 'Search trainees by name',
     width = 420,
@@ -1147,12 +1192,12 @@
         display: 'flex',
         alignItems: 'center',
         gap: 12,
-        height: 50,
+        height: 44,
         width,
         padding: '0 14px',
         border: `1px solid ${C.field}`,
-        borderRadius: 8,
-        background: C.soft,
+        borderRadius: R,
+        background: '#fff',
         fontSize: 16,
         color: value ? C.ink : C.inkSoft
       }
@@ -1164,10 +1209,11 @@
   }
   window.AdeptKit = {
     C,
+    R,
+    RT,
     TRUST,
     trustColour,
     FONT,
-    FONT_T,
     WIN,
     SB_W,
     TB_H,

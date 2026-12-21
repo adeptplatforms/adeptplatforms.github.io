@@ -189,7 +189,7 @@ function TextSprite({
   x = 0, y = 0,
   size = 48,
   color = '#111',
-  font = 'Inter, system-ui, sans-serif',
+  font = "'Instrument Sans', system-ui, sans-serif",
   weight = 600,
   entryDur = 0.45,
   exitDur = 0.35,
@@ -563,7 +563,7 @@ function Stage({
         display: 'flex', flexDirection: 'column',
         alignItems: 'center',
         background: '#0a0a0a',
-        fontFamily: 'Inter, system-ui, sans-serif',
+        fontFamily: "'Instrument Sans', system-ui, sans-serif",
       }}
     >
       {/* Canvas area — vertically centered in remaining space */}
@@ -675,25 +675,21 @@ function PlaybackBar({ time, duration, playing, onPlayPause, onReset, onSeek, on
     const total = Math.max(0, t);
     const m = Math.floor(total / 60);
     const s = Math.floor(total % 60);
-    const cs = Math.floor((total * 100) % 100);
-    return `${String(m).padStart(1, '0')}:${String(s).padStart(2, '0')}.${String(cs).padStart(2, '0')}`;
+    return `${m}:${String(s).padStart(2, '0')}`;
   };
-
-  const mono = 'JetBrains Mono, ui-monospace, SFMono-Regular, monospace';
 
   return (
     <div data-omelette-chrome style={{
       display: 'flex', alignItems: 'center', gap: 12,
       padding: '8px 16px',
-      background: 'rgba(20,20,20,0.92)',
-      borderTop: '1px solid rgba(255,255,255,0.08)',
+      background: 'transparent',
       width: '100%',
       maxWidth: 680,
       alignSelf: 'center',
 
       borderRadius: 8,
       color: '#f6f4ef',
-      fontFamily: 'Inter, system-ui, sans-serif',
+      fontFamily: "'Instrument Sans', system-ui, sans-serif",
       userSelect: 'none',
       flexShrink: 0,
     }}>
@@ -717,10 +713,9 @@ function PlaybackBar({ time, duration, playing, onPlayPause, onReset, onSeek, on
 
       {/* Current time: fixed width so it doesn't thrash */}
       <div style={{
-        fontFamily: mono,
-        fontSize: 12,
+        fontSize: 13,
         fontVariantNumeric: 'tabular-nums',
-        width: 64, textAlign: 'right',
+        width: 34, textAlign: 'right',
         color: '#f6f4ef',
       }}>
         {fmt(time)}
@@ -743,13 +738,13 @@ function PlaybackBar({ time, duration, playing, onPlayPause, onReset, onSeek, on
         <div style={{
           position: 'absolute',
           left: 0, right: 0, height: 4,
-          background: 'rgba(255,255,255,0.12)',
+          background: 'rgba(255,255,255,0.3)',
           borderRadius: 2,
         }}/>
         <div style={{
           position: 'absolute',
           left: 0, width: `${pct}%`, height: 4,
-          background: 'oklch(72% 0.12 250)',
+          background: '#fff',
           borderRadius: 2,
         }}/>
         <div style={{
@@ -759,31 +754,18 @@ function PlaybackBar({ time, duration, playing, onPlayPause, onReset, onSeek, on
           marginLeft: -6, marginTop: -6,
           background: '#fff',
           borderRadius: 6,
-          boxShadow: '0 2px 4px rgba(0,0,0,0.4)',
         }}/>
       </div>
 
       {/* Duration: fixed width */}
       <div style={{
-        fontFamily: mono,
-        fontSize: 12,
+        fontSize: 13,
         fontVariantNumeric: 'tabular-nums',
-        width: 64, textAlign: 'left',
-        color: 'rgba(246,244,239,0.55)',
+        width: 34, textAlign: 'left',
+        color: 'rgba(246,244,239,0.8)',
       }}>
         {fmt(duration)}
       </div>
-
-      {typeof VideoEncoder !== 'undefined' && (
-        <IconButton
-          title="Export video"
-          onClick={() => window.parent.postMessage({ type: 'omelette:request-video-export' }, '*')}
-        >
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-            <path d="M7 2v7m0 0L4 6m3 3l3-3M2 12h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-          </svg>
-        </IconButton>
-      )}
     </div>
   );
 }
@@ -801,7 +783,7 @@ function IconButton({ children, onClick, title }) {
         display: 'flex', alignItems: 'center', justifyContent: 'center',
         background: hover ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.04)',
         border: '1px solid rgba(255,255,255,0.1)',
-        borderRadius: 6,
+        borderRadius: 4,
         color: '#f6f4ef',
         cursor: 'pointer',
         padding: 0,

@@ -1,8 +1,8 @@
 // Compiled from dashboard-video.jsx by scripts/site/site_compile_videos.js - edit the .jsx, not this.
 // Adept — "Your programme at a glance" (Dashboard walkthrough, 75s, 1920x1080)
 // Scene code for the animations.jsx engine. Exposes window.AdeptDashboardVideo.
-// Redrawn 7 Oct 2026 for the app's redesign: "Needs your attention" first,
-// three figures, trusts as rows in their own colours, then tasks and ARCPs.
+// Redrawn 21 Dec 2026 to match the app: the rotation in the title bar, "Needs
+// your attention", three figures, trusts beside ARCPs, then tasks.
 // Uses the shared kit (adept-video-kit.jsx), loaded before this file.
 /* global React */
 (() => {
@@ -43,38 +43,43 @@
     ViewToggle,
     Tick,
     SearchField,
-    trustColour
+    trustColour,
+    card,
+    btnOutline
   } = window.AdeptKit;
 
   // ── Layout (window coordinates; film = window + WIN.x / WIN.y) ──────────────
   const CX = SB_W + PAD; // content left (272)
   const CW = WIN.w - SB_W - 2 * PAD; // content width (1404)
-  const SW_Y = TB_H + 24; // period switcher top (88)
-  const ATT_TITLE = 158,
-    ATT_Y = 190,
+  const COLW = (CW - 32) / 2;
+  const ATT_TITLE = 92,
+    ATT_Y = 126,
     ROW = 56;
-  const FIG_Y = 392;
-  const TR_TITLE = 474,
-    TR_Y = 510;
-  const TK_TITLE = 950,
-    TK_Y = 986,
+  const FIG_Y = 322;
+  const TR_TITLE = 410,
+    TR_Y = 446;
+  const TK_TITLE = 880,
+    TK_Y = 916,
     TK_ROW = 52;
-  const AR_TITLE = 1290,
-    AR_Y = 1326;
-  const SCROLL_TO = 560;
+  const SCROLL_TO = 310;
+  const REGION_W = 244,
+    SW_W = 160; // title bar: region text, rotation label
   // Film coordinates the cursor aims at.
-  const PREV = {
-    x: WIN.x + CX + 20,
-    y: WIN.y + SW_Y + 20
-  };
   const NEXT = {
-    x: WIN.x + CX + 40 + 150 + 20,
-    y: WIN.y + SW_Y + 20
+    x: WIN.x + WIN.w - PAD - REGION_W - 12 - 22,
+    y: WIN.y + 32
+  };
+  const PREV = {
+    x: NEXT.x - 44 - SW_W,
+    y: NEXT.y
   };
   const UNALLOC_ROW = {
     x: WIN.x + CX + 320,
-    y: WIN.y + ATT_Y + ROW / 2
+    y: WIN.y + ATT_Y + ROW * 1.5
   };
+  const TBL = 262,
+    HEAD = 36,
+    TROW = 53; // the trainees table
 
   // ── Data ─────────────────────────────────────────────────────────────────────
   const P = {
@@ -82,25 +87,22 @@
     feb: 'Feb 2027'
   };
   const ATTENTION = [{
+    key: 'req',
+    aug: 2,
+    feb: 2,
+    title: 'Working pattern (LTFT) requests',
+    sub: () => 'From your trainees'
+  }, {
     key: 'un',
     aug: 12,
     feb: 27,
-    title: 'Unallocated this rotation',
-    sub: p => `Trainees needing a placement for ${P[p]}`
+    title: 'Unallocated',
+    sub: p => `${P[p]} rotation`
   }, {
     key: 'over',
     aug: 1,
     feb: 0,
-    title: 'Trust over capacity',
-    titleNone: 'No trust over capacity',
-    sub: p => p === 'aug' ? 'Skelton Bridge by 2' : 'Every trust within capacity'
-  }, {
-    key: 'cct',
-    aug: 3,
-    feb: 5,
-    neutral: true,
-    title: 'CCTs this period',
-    sub: () => 'Complete training this period'
+    title: 'Trust over capacity'
   }];
   const FIGURES = [{
     aug: '190',
@@ -126,35 +128,44 @@
     aug: 28,
     feb: 27
   }, {
-    name: 'Skelton Bridge',
-    cap: 24,
-    aug: 26,
-    feb: 20
-  }, {
     name: 'Harewood Vale',
     cap: 20,
     aug: 18,
     feb: 16
   }, {
-    name: 'Wharfemoor Park',
-    cap: 28,
-    aug: 26,
-    feb: 25
-  }, {
     name: 'Netherfield & District',
     cap: 26,
-    aug: 24,
+    aug: 28,
     feb: 22
   }, {
     name: 'Ousegate Teaching',
     cap: 30,
     aug: 26,
     feb: 25
+  }, {
+    name: 'Skelton Bridge',
+    cap: 24,
+    aug: 22,
+    feb: 20
+  }, {
+    name: 'Wharfemoor Park',
+    cap: 28,
+    aug: 26,
+    feb: 25
   }];
-  const TASKS_L = [['Finalise next rotation', 'Feb 2027', 'not'], ['Awaiting allocation', 'Aug 2026', 12], ['Awaiting allocation', 'Feb 2027', 27], ['ARCP date needed', 'Trainees without a next ARCP', 9], ['Training start date missing', 'Trainees', 0]];
-  const TASKS_R = [['CCT date to confirm', 'Trainees', 4], ['Sites not added', 'Trusts', 0], ['Capacity not set', 'Trusts', 0], ['SIAs not recorded', 'Trusts', 2], ['Modules offered not set', 'Trusts', 0]];
-  const ARCPS = [['14 Oct 2026', '3 booked: Jonah Bekele, Harleen Kaur, Tom Whitfield', 'Off-cycle'], ['9 Dec 2026', '4 booked: Ada Okafor, Sanjay Patel, Amara Adeyemi, Ravi Singh', 'Winter'], ['9 Jun 2027', 'No trainees booked yet', 'Summer']];
+  const TASKS_L = [['Finalise next rotation', 'Feb 2027', 'not'], ['Unallocated', 'Aug 2026', 12], ['Unallocated', 'Feb 2027', 27], ['ARCP date needed', 'Trainees, today', 9], ['Training start to record or confirm', 'Trainees', 0], ['Leave with no end date', 'Trainees', 0]];
+  const TASKS_R = [['End dates to confirm', 'Trainees, today', 4], ['Sites not added', 'Trusts', 0], ['Capacity not set', 'Trusts', 0], ['SIAs not recorded', 'Trusts', 2], ['Modules offered not set', 'Trusts', 0]];
+  const ARCPS = [['14 Oct 2026 · Higher', '3 trainees · 2 panel members', 'Off-cycle'], ['9 Dec 2026 · Core', '4 trainees · 2 panel members', 'Winter'], ['9 Jun 2027 · Higher', 'No trainees booked yet', 'Summer']];
   const UNALLOC = [['Amara Adeyemi', 'CT2'], ['Jonah Bekele', 'ST5'], ['Eilis Brennan', 'CT1'], ['Michael Doyle', 'CT1'], ['Pervez Iqbal', 'ST5'], ['Harleen Kaur', 'ST4'], ['David Marsh', 'CT3'], ['Lena Novak', 'ST6'], ['Ada Okafor', 'CT2'], ['Sanjay Patel', 'CT3'], ['Ravi Singh', 'ST4'], ['Tom Whitfield', 'ST7']];
+  const STARTED = {
+    CT1: '5 Aug 2026',
+    CT2: '6 Aug 2025',
+    CT3: '7 Aug 2024',
+    ST4: '5 Aug 2026',
+    ST5: '6 Aug 2025',
+    ST6: '7 Aug 2024',
+    ST7: '2 Aug 2023'
+  };
 
   // ── Timeline scripts ─────────────────────────────────────────────────────────
   const SWITCHES = [{
@@ -167,7 +178,7 @@
     to: 'aug'
   }];
   const CLICKS = [18.2, 23.5, 35.8];
-  const CAPTIONS = [[6.8, 13.4, 'Every trainee, trust and date on one dashboard.'], [15.0, 25.8, 'Pick a rotation and the whole page follows.'], [28.0, 34.4, 'What needs your attention comes first.'], [38.2, 45.8, 'Unallocated opens the trainees still needing a place.'], [48.6, 54.9, 'Every trust’s capacity, in its own colour.'], [55.6, 59.4, 'Over capacity flags itself.'], [61.6, 67.2, 'Then your tasks and the next ARCP panels.']];
+  const CAPTIONS = [[6.8, 13.4, 'This is what a programme director sees first.'], [15.0, 25.8, 'Change the rotation and the page follows.'], [28.0, 34.4, 'Anything waiting on you is at the top.'], [38.2, 45.8, 'Click Unallocated to see who still needs a placement.'], [48.6, 54.9, 'Each trust shows how many of its slots are filled.'], [55.6, 59.4, 'A trust over capacity shows in red.'], [61.6, 67.2, 'Your tasks are listed underneath.']];
   const CAM = [{
     t: 0.0,
     x: 960,
@@ -186,23 +197,23 @@
   }, {
     t: 15.8,
     x: 1084,
-    y: 340,
-    z: 1.36
+    y: 460,
+    z: 1.3
   }, {
     t: 26.4,
     x: 1084,
-    y: 346,
-    z: 1.36
+    y: 462,
+    z: 1.3
   }, {
     t: 28.4,
     x: 1084,
-    y: 330,
-    z: 1.4
+    y: 450,
+    z: 1.32
   }, {
     t: 35.9,
     x: 1084,
-    y: 330,
-    z: 1.4
+    y: 450,
+    z: 1.32
   }, {
     t: 36.8,
     x: 960,
@@ -221,38 +232,38 @@
   }, {
     t: 48.0,
     x: 1084,
-    y: 700,
+    y: 640,
     z: 1.32
   }, {
     t: 49.6,
     x: 1084,
-    y: 716,
+    y: 650,
     z: 1.34
   }, {
     t: 54.6,
     x: 1084,
-    y: 720,
+    y: 654,
     z: 1.34
   }, {
     t: 56.4,
     x: 1084,
-    y: WIN.y + TR_Y + 2 * ROW + ROW / 2,
-    z: 1.36
+    y: 660,
+    z: 1.32
   }, {
     t: 59.6,
     x: 1084,
-    y: WIN.y + TR_Y + 2 * ROW + ROW / 2 + 4,
-    z: 1.36
+    y: 662,
+    z: 1.32
   }, {
     t: 61.6,
-    x: 1084,
-    y: 700,
-    z: 1.3
+    x: 1000,
+    y: 600,
+    z: 1.14
   }, {
     t: 67.4,
-    x: 1084,
-    y: 706,
-    z: 1.3
+    x: 1000,
+    y: 604,
+    z: 1.14
   }, {
     t: 69.9,
     x: 960,
@@ -311,12 +322,12 @@
   }, {
     t: 28.8,
     x: 1240,
-    y: 330,
+    y: 560,
     o: 1
   }, {
     t: 32.6,
     x: 1240,
-    y: 330,
+    y: 560,
     o: 1
   }, {
     t: 34.8,
@@ -346,17 +357,17 @@
   }, {
     t: 41.6,
     x: 960,
-    y: WIN.y + 340 + 3 * 53 + 26,
+    y: WIN.y + TBL + HEAD + 3 * TROW + 26,
     o: 1
   }, {
     t: 45.6,
     x: 975,
-    y: WIN.y + 340 + 3 * 53 + 30,
+    y: WIN.y + TBL + HEAD + 3 * TROW + 30,
     o: 1
   }, {
     t: 46.5,
     x: 975,
-    y: WIN.y + 340 + 3 * 53 + 30,
+    y: WIN.y + TBL + HEAD + 3 * TROW + 30,
     o: 0
   }];
   function periodAt(t) {
@@ -395,16 +406,16 @@
   }) {
     const n = a[period.to],
       nFrom = a[period.from];
-    const lead = v => a.neutral ? /*#__PURE__*/React.createElement(Count, {
-      n: v,
-      tone: "neutral"
-    }) : /*#__PURE__*/React.createElement(Count, {
-      n: v
+    const lead = v => /*#__PURE__*/React.createElement(Count, {
+      n: v || 1
     });
-    const title = n === 0 && a.titleNone ? a.titleNone : a.title;
+    // A row with nothing to show is not listed.
+    const o = n === 0 ? 1 - period.p : nFrom === 0 ? period.p : 1;
+    if (o < 0.01) return null;
     return /*#__PURE__*/React.createElement("div", {
       style: at(CX, ATT_Y + i * ROW, {
         width: CW,
+        opacity: o,
         transform: press ? 'scale(0.99)' : 'none',
         transformOrigin: 'left center'
       })
@@ -416,8 +427,8 @@
         p: period.p,
         style: {}
       }),
-      title: title,
-      sub: /*#__PURE__*/React.createElement(Flip, {
+      title: a.title,
+      sub: a.sub && /*#__PURE__*/React.createElement(Flip, {
         from: a.sub(period.from),
         to: a.sub(period.to),
         p: period.p,
@@ -441,7 +452,7 @@
     const subFrom = tr.cap - from >= 0 ? `${tr.cap - from} free` : `${from - tr.cap} over capacity`;
     return /*#__PURE__*/React.createElement("div", {
       style: at(CX, TR_Y + i * ROW, {
-        width: CW,
+        width: COLW,
         background: over && pulse > 0 ? `rgba(200,30,30,${0.07 * pulse})` : 'transparent'
       })
     }, /*#__PURE__*/React.createElement(QuietRow, {
@@ -459,7 +470,7 @@
         style: {
           display: 'flex',
           alignItems: 'center',
-          gap: 28
+          gap: 16
         }
       }, /*#__PURE__*/React.createElement(CapBar, {
         value: val,
@@ -536,17 +547,18 @@
       return p <= 0 || p >= 1 ? 0 : Math.sin(p * Math.PI);
     };
     const hoverUn = t >= 34.6 && t < 36.6;
+    const dy = -ROW * (ATTENTION[2][period.to] === 0 ? period.p : ATTENTION[2][period.from] === 0 ? 1 - period.p : 0);
+    const todo = [...TASKS_L, ...TASKS_R].filter(r => r[2] !== 0).length;
     const pressUn = t >= 35.8 && t < 36.1;
     const pressNext = t >= 18.2 && t < 18.45;
     const pressPrev = t >= 23.5 && t < 23.75;
     const pulse = t >= 55.6 && t <= 59.4 ? Math.sin((t - 55.6) * 2.6) * 0.5 + 0.5 : 0;
     const scroll = kf(SCROLL, t, 's');
-    const colW = (CW - 32) / 2;
     return /*#__PURE__*/React.createElement("div", {
       style: {
         position: 'absolute',
         inset: 0,
-        background: '#fff'
+        background: C.ground
       }
     }, /*#__PURE__*/React.createElement(Sidebar, {
       active: "Dashboard"
@@ -568,17 +580,6 @@
         height: 1600
       }
     }, /*#__PURE__*/React.createElement("div", {
-      style: at(CX, SW_Y)
-    }, /*#__PURE__*/React.createElement(PeriodSwitcher, {
-      label: /*#__PURE__*/React.createElement(Flip, {
-        from: `${period.fromLabel} rotation`,
-        to: `${period.label} rotation`,
-        p: period.p,
-        style: {}
-      }),
-      pressPrev: pressPrev,
-      pressNext: pressNext
-    })), /*#__PURE__*/React.createElement("div", {
       style: at(CX, ATT_TITLE, {
         width: CW
       })
@@ -595,9 +596,13 @@
       i: i,
       period: period,
       hl: hlFor(i),
-      hover: i === 0 && hoverUn,
-      press: i === 0 && pressUn
+      hover: i === 1 && hoverUn,
+      press: i === 1 && pressUn
     })), /*#__PURE__*/React.createElement("div", {
+      style: at(0, dy, {
+        right: 0
+      })
+    }, /*#__PURE__*/React.createElement("div", {
       style: at(CX + 2, FIG_Y, {
         display: 'flex',
         gap: 52
@@ -613,14 +618,14 @@
       })
     }))), /*#__PURE__*/React.createElement("div", {
       style: at(CX, TR_TITLE, {
-        width: CW
+        width: COLW
       })
     }, /*#__PURE__*/React.createElement(SectionTitle, {
-      text: "Hospital trusts",
+      text: "Trusts",
       arrow: true
     })), /*#__PURE__*/React.createElement("div", {
       style: at(CX, TR_Y, {
-        width: CW,
+        width: COLW,
         borderTop: `1px solid ${C.line}`
       })
     }), TRUSTS.map((tr, i) => /*#__PURE__*/React.createElement(TrustRow, {
@@ -630,51 +635,21 @@
       period: period,
       pulse: pulse
     })), /*#__PURE__*/React.createElement("div", {
-      style: at(CX, TK_TITLE, {
-        width: CW
-      })
-    }, /*#__PURE__*/React.createElement(SectionTitle, {
-      text: "Tasks",
-      arrow: true,
-      right: "54 open"
-    })), /*#__PURE__*/React.createElement("div", {
-      style: at(CX, TK_Y, {
-        width: colW,
-        borderTop: `1px solid ${C.line}`
-      })
-    }), /*#__PURE__*/React.createElement("div", {
-      style: at(CX + colW + 32, TK_Y, {
-        width: colW,
-        borderTop: `1px solid ${C.line}`
-      })
-    }), TASKS_L.map((r, i) => /*#__PURE__*/React.createElement(TaskRow, {
-      key: `l${i}`,
-      x: CX,
-      y: TK_Y + i * TK_ROW,
-      w: colW,
-      row: r
-    })), TASKS_R.map((r, i) => /*#__PURE__*/React.createElement(TaskRow, {
-      key: `r${i}`,
-      x: CX + colW + 32,
-      y: TK_Y + i * TK_ROW,
-      w: colW,
-      row: r
-    })), /*#__PURE__*/React.createElement("div", {
-      style: at(CX, AR_TITLE, {
-        width: CW
+      style: at(CX + COLW + 32, TR_TITLE, {
+        width: COLW
       })
     }, /*#__PURE__*/React.createElement(SectionTitle, {
       text: "ARCPs",
       arrow: true
     })), /*#__PURE__*/React.createElement("div", {
-      style: at(CX, AR_Y, {
-        width: CW,
+      style: at(CX + COLW + 32, TR_Y, {
+        width: COLW,
         borderTop: `1px solid ${C.line}`
       })
     }), ARCPS.map(([d, sub, season], i) => /*#__PURE__*/React.createElement("div", {
       key: d,
-      style: at(CX, AR_Y + i * ROW, {
-        width: CW
+      style: at(CX + COLW + 32, TR_Y + i * ROW, {
+        width: COLW
       })
     }, /*#__PURE__*/React.createElement(QuietRow, {
       title: d,
@@ -685,9 +660,60 @@
           color: C.inkSoft
         }
       }, season)
+    }))), /*#__PURE__*/React.createElement("div", {
+      style: at(CX, TK_TITLE, {
+        display: 'flex',
+        alignItems: 'center',
+        gap: 14
+      })
+    }, /*#__PURE__*/React.createElement(SectionTitle, {
+      text: "Tasks",
+      arrow: true
+    }), /*#__PURE__*/React.createElement("span", {
+      style: {
+        fontSize: 15,
+        color: C.inkSoft
+      }
+    }, todo, " of ", TASKS_L.length + TASKS_R.length, " to do")), /*#__PURE__*/React.createElement("div", {
+      style: at(CX, TK_Y, {
+        width: COLW,
+        borderTop: `1px solid ${C.line}`
+      })
+    }), /*#__PURE__*/React.createElement("div", {
+      style: at(CX + COLW + 32, TK_Y, {
+        width: COLW,
+        borderTop: `1px solid ${C.line}`
+      })
+    }), TASKS_L.map((r, i) => /*#__PURE__*/React.createElement(TaskRow, {
+      key: `l${i}`,
+      x: CX,
+      y: TK_Y + i * TK_ROW,
+      w: COLW,
+      row: r
+    })), TASKS_R.map((r, i) => /*#__PURE__*/React.createElement(TaskRow, {
+      key: `r${i}`,
+      x: CX + COLW + 32,
+      y: TK_Y + i * TK_ROW,
+      w: COLW,
+      row: r
     }))))), /*#__PURE__*/React.createElement(TopBar, {
       title: "Dashboard",
-      right: /*#__PURE__*/React.createElement("span", null, "Northdale Deanery \xB7 Anaesthetics")
+      right: /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(PeriodSwitcher, {
+        w: SW_W,
+        label: /*#__PURE__*/React.createElement(Flip, {
+          from: `${period.fromLabel} rotation`,
+          to: `${period.label} rotation`,
+          p: period.p,
+          style: {}
+        }),
+        pressPrev: pressPrev,
+        pressNext: pressNext
+      }), /*#__PURE__*/React.createElement("span", {
+        style: {
+          width: REGION_W,
+          textAlign: 'right'
+        }
+      }, "Northdale Deanery \xB7 Anaesthetics"))
     }));
   }
 
@@ -696,37 +722,36 @@
     t,
     enterT
   }) {
-    const TBL = 300,
-      HEAD = 40,
-      R = 53;
+    const R = TROW;
     const cols = {
       tick: 12,
       name: 48,
       grade: 360,
-      trust: 500,
-      notes: 800
+      start: 510,
+      trust: 670,
+      tags: 980
     };
     return /*#__PURE__*/React.createElement("div", {
       style: {
         position: 'absolute',
         inset: 0,
-        background: '#fff'
+        background: C.ground
       }
     }, /*#__PURE__*/React.createElement(Sidebar, {
       active: "Trainees"
     }), /*#__PURE__*/React.createElement(TopBar, {
       title: "Trainees",
-      right: /*#__PURE__*/React.createElement("span", null, "12 of 190 shown")
+      right: /*#__PURE__*/React.createElement(SearchField, {
+        width: 320
+      })
     }), /*#__PURE__*/React.createElement("div", {
-      style: at(CX, SW_Y, {
+      style: at(CX, 88, {
         width: CW,
         display: 'flex',
         alignItems: 'center',
-        gap: 14
+        gap: 8
       })
-    }, /*#__PURE__*/React.createElement(SearchField, {
-      width: 420
-    }), /*#__PURE__*/React.createElement("span", {
+    }, /*#__PURE__*/React.createElement("span", {
       style: {
         fontSize: 15,
         color: C.inkSoft
@@ -737,32 +762,26 @@
     }), /*#__PURE__*/React.createElement(FilterChip, {
       text: "Grade"
     }), /*#__PURE__*/React.createElement(FilterChip, {
-      text: "Hospital"
-    }), /*#__PURE__*/React.createElement("div", {
-      style: {
-        marginLeft: 'auto',
-        display: 'flex',
-        alignItems: 'center',
-        gap: 14
-      }
-    }, /*#__PURE__*/React.createElement(PeriodSwitcher, {
+      text: "Start date"
+    }), /*#__PURE__*/React.createElement(FilterChip, {
+      text: "Trust"
+    }), /*#__PURE__*/React.createElement(PeriodSwitcher, {
       label: "Aug 2026",
       minW: 110
-    }), /*#__PURE__*/React.createElement(ViewToggle, null))), /*#__PURE__*/React.createElement("div", {
-      style: at(CX, 156, {
+    }), /*#__PURE__*/React.createElement(ViewToggle, null)), /*#__PURE__*/React.createElement("div", {
+      style: at(CX, 148, card({
         width: CW,
-        height: 116,
-        border: `1px solid ${C.line}`,
-        borderRadius: 8,
-        padding: '14px 18px'
-      })
+        height: 98,
+        padding: '12px 16px'
+      }))
     }, /*#__PURE__*/React.createElement("div", {
       style: {
         display: 'flex',
         alignItems: 'center',
         gap: 8,
+        height: 32,
         fontSize: 15,
-        color: C.inkSoft
+        color: C.ink
       }
     }, /*#__PURE__*/React.createElement(Icon, {
       name: "filter",
@@ -773,33 +792,28 @@
       size: 14,
       color: C.inkSoft
     }), /*#__PURE__*/React.createElement("span", {
-      style: {
+      style: btnOutline(false, {
         marginLeft: 'auto',
-        color: C.navy,
-        fontWeight: 500
-      }
-    }, "Clear filters")), /*#__PURE__*/React.createElement("div", {
+        height: 32,
+        fontSize: 14.5,
+        padding: '0 14px'
+      })
+    }, "Select all shown"), /*#__PURE__*/React.createElement("span", {
       style: {
-        display: 'flex',
-        alignItems: 'center',
-        gap: 10,
-        marginTop: 16
+        color: C.inkSoft,
+        marginLeft: 6
       }
-    }, /*#__PURE__*/React.createElement("span", {
+    }, "12 trainees")), /*#__PURE__*/React.createElement("div", {
       style: {
-        width: 70,
-        fontSize: 15,
-        color: C.inkSoft
+        marginTop: 12
       }
-    }, "Status"), /*#__PURE__*/React.createElement(FilterChip, {
-      text: "All"
-    }), /*#__PURE__*/React.createElement(FilterChip, {
-      text: "Active"
-    }), /*#__PURE__*/React.createElement(FilterChip, {
-      text: "Paused"
-    }), /*#__PURE__*/React.createElement(FilterChip, {
-      text: "Unallocated",
-      on: true
+    }, /*#__PURE__*/React.createElement(Pill, {
+      text: /*#__PURE__*/React.createElement(React.Fragment, null, "Unallocated", /*#__PURE__*/React.createElement(Icon, {
+        name: "x",
+        size: 10,
+        color: C.success
+      })),
+      tone: "success"
     }))), /*#__PURE__*/React.createElement("div", {
       style: at(CX, TBL, {
         width: CW,
@@ -808,12 +822,12 @@
         fontSize: 15,
         color: C.inkSoft
       })
-    }, [['Name', cols.name], ['Grade', cols.grade], ['Trust this rotation', cols.trust], ['Notes', cols.notes]].map(([h, x]) => /*#__PURE__*/React.createElement("span", {
+    }, [['Name', cols.name], ['Grade', cols.grade], ['Started', cols.start], ['Trust this rotation', cols.trust], ['Tags', cols.tags]].map(([h, x]) => /*#__PURE__*/React.createElement("span", {
       key: h,
       style: {
         position: 'absolute',
         left: x,
-        top: 10
+        top: 7
       }
     }, h))), UNALLOC.map(([name, grade], i) => {
       const e = Easing.easeOutCubic(clamp((t - enterT - 0.2 - i * 0.05) / 0.4, 0, 1));
@@ -848,8 +862,13 @@
           fontSize: 15.5,
           color: C.inkSoft
         })
-      }, "No placement"), (i === 5 || i === 10) && /*#__PURE__*/React.createElement("div", {
-        style: at(cols.notes, 13)
+      }, "Unallocated"), /*#__PURE__*/React.createElement("span", {
+        style: at(cols.start, 15, {
+          fontSize: 15.5,
+          color: C.inkSoft
+        })
+      }, STARTED[grade]), (i === 5 || i === 10) && /*#__PURE__*/React.createElement("div", {
+        style: at(cols.tags, 13)
       }, /*#__PURE__*/React.createElement(Pill, {
         text: "LTFT 80%",
         tone: "teal"
@@ -900,8 +919,8 @@
       show: showCaptions
     }), /*#__PURE__*/React.createElement(TitleCard, {
       t: t,
-      heading: "Your programme at a glance",
-      kicker: "Product tour \xB7 the dashboard"
+      heading: "The dashboard",
+      kicker: "Product tour \xB7 1 of 11"
     }), /*#__PURE__*/React.createElement(EndCard, {
       t: t,
       inAt: 70.2

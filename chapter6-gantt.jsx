@@ -1,8 +1,7 @@
-// Adept walkthrough — Chapter 6: "Reports & the cohort gantt" (64s)
-// Redrawn 7 Oct 2026 for the app's redesign: the Summaries page with its
-// Placements tab, rotation switcher, one primary "Export spreadsheet" button,
-// a framed filters panel of chip rows, and the gantt with placements in trust
-// colours (the trust's name on the bar). Uses the shared kit.
+// Adept walkthrough — Chapter 6: "The placements timeline" (64s)
+// Redrawn 21 Dec 2026 to match the app's Summaries page: Placements tab,
+// rotation switcher, outlined Export (.xlsx), the filters panel of chip rows,
+// and the timeline with placements in trust colours. Uses the shared kit.
 /* global React */
 (() => {
 const { Stage, useTime, Easing, clamp } = window;
@@ -44,7 +43,7 @@ const chipCentre = (row, i) => {
   return { x: WIN.x + xs[i] + chipW(FILTERS[row][1][i]) / 2, y: WIN.y + PANEL_Y + 12 + row * ROW_H + ROW_H / 2 };
 };
 // Header controls (right-aligned on the rotation row).
-const FILT_W = 96, EXP_W = 258;
+const FILT_W = 96, EXP_W = 160;
 const FILT_X = CX + CW - FILT_W, EXP_X = FILT_X - 16 - EXP_W;
 const FILTERS_BTN = { x: WIN.x + FILT_X + FILT_W / 2, y: WIN.y + SW_Y + 22 };
 const EXPORT_BTN = { x: WIN.x + EXP_X + EXP_W / 2, y: WIN.y + SW_Y + 22 };
@@ -77,16 +76,16 @@ const ROWS = [
 const isCore = (r) => r.g.startsWith('CT');
 const hasGap = (r) => r.tr.some((x) => x === null);
 const rotStart = (i) => 2025.583 + i * 0.5;
-const TODAY = 2026.77;
+const TODAY = 2026.55;
 
 // ── Timeline scripts ─────────────────────────────────────────────────────────
 const CAPTIONS = [
-  [6.6, 12.8, 'The whole cohort on one timeline.'],
-  [14.0, 20.2, 'Pauses, LTFT and CCT dates, at a glance.'],
-  [22.0, 28.4, 'Filter to a grade, a trust or a status.'],
-  [30.4, 36.8, 'Spot the gaps before they become problems.'],
-  [38.8, 45.2, 'And export it: one Excel spreadsheet.'],
-  [47.0, 52.8, 'One source of truth, for the TPD and the deanery.'],
+  [6.6, 12.8, 'Summaries puts every trainee on one timeline.'],
+  [14.0, 20.2, 'You can see placements, leave and end dates together.'],
+  [22.0, 28.4, 'You can filter it by grade, trust or status.'],
+  [30.4, 36.8, 'These trainees still need a placement for August.'],
+  [38.8, 45.2, 'The rotation exports to Excel.'],
+  [47.0, 52.8, 'Everyone who runs the programme works from the same dates.'],
 ];
 const OPEN_T = 23.0, FILTER_T = 24.8, RESET_T = 38.0, EXPORT_T = 41.6;
 const CLICKS = [OPEN_T, FILTER_T, RESET_T, EXPORT_T];
@@ -94,14 +93,14 @@ const CAM = [
   { t: 0.0, x: 960, y: 540, z: 1 },
   { t: 6.2, x: 960, y: 540, z: 1 },
   { t: 13.4, x: 960, y: 530, z: 1.04 },
-  { t: 15.0, x: 1084, y: 466, z: 1.36 },
-  { t: 20.6, x: 1084, y: 470, z: 1.36 },
-  { t: 22.2, x: 1084, y: 466, z: 1.36 },
-  { t: 28.8, x: 1084, y: 470, z: 1.36 },
-  { t: 30.6, x: 1084, y: 680, z: 1.32 },
-  { t: 36.6, x: 1084, y: 684, z: 1.32 },
-  { t: 37.6, x: 1084, y: 466, z: 1.36 },
-  { t: 42.4, x: 1084, y: 466, z: 1.36 },
+  { t: 15.0, x: 1084, y: 466, z: 1.28 },
+  { t: 20.6, x: 1084, y: 470, z: 1.28 },
+  { t: 22.2, x: 1084, y: 466, z: 1.28 },
+  { t: 28.8, x: 1084, y: 470, z: 1.28 },
+  { t: 30.6, x: 1084, y: 620, z: 1.28 },
+  { t: 36.6, x: 1084, y: 624, z: 1.28 },
+  { t: 37.6, x: 1084, y: 466, z: 1.28 },
+  { t: 42.4, x: 1084, y: 466, z: 1.28 },
   { t: 43.4, x: 1000, y: 580, z: 1.04 },
   { t: 46.2, x: 1000, y: 580, z: 1.04 },
   { t: 47.6, x: 960, y: 540, z: 1.0 },
@@ -126,11 +125,11 @@ const CURSOR = [
 
 // ── Pieces ───────────────────────────────────────────────────────────────────
 function TabButton({ text, on }) {
-  return <div style={{ display: 'inline-flex', alignItems: 'center', height: 36, padding: '0 16px', borderRadius: 8, background: on ? C.navy : '#fff', color: on ? '#fff' : C.ink, border: `1px solid ${on ? C.navy : C.field}`, fontSize: 15, fontWeight: on ? 600 : 500 }}>{text}</div>;
+  return <span style={btnOutline(false, { height: 34, fontSize: 15, padding: '0 16px', color: C.ink, borderColor: C.field, background: on ? '#E1E5EA' : '#fff' })}>{text}</span>;
 }
 function FiltersPanel({ status, pressAt, t, h }) {
   return (
-    <div style={at(CX, PANEL_Y, { width: CW, height: h, overflow: 'hidden', border: h > 1 ? `1px solid ${C.line}` : 'none', borderRadius: 8, background: '#fff' })}>
+    <div style={at(CX, PANEL_Y, { width: CW, height: h, overflow: 'hidden', border: h > 1 ? `1px solid ${C.line}` : 'none', borderRadius: 4, background: '#fff' })}>
       {FILTERS.map(([label, chips], r) => {
         const xs = chipXs(chips);
         return (
@@ -143,7 +142,7 @@ function FiltersPanel({ status, pressAt, t, h }) {
               return <FilterChip key={c} text={c} on={on} style={{ position: 'absolute', left: xs[i] - CX, top: 5, width: chipW(c), justifyContent: 'center', transform: pressed ? 'scale(0.93)' : 'none' }} />;
             })}
             {r === 0 && (
-              <div style={at(CW - 300, 1, { width: 280, height: 40, borderRadius: 8, background: C.soft, display: 'flex', alignItems: 'center', gap: 10, padding: '0 14px', fontSize: 15, color: C.inkSoft })}>
+              <div style={at(CW - 300, 1, { width: 280, height: 40, borderRadius: 4, border: `1px solid ${C.field}`, background: '#fff', display: 'flex', alignItems: 'center', gap: 10, padding: '0 14px', fontSize: 15, color: C.inkSoft })}>
                 <Icon name="search" size={16} color={C.inkSoft} />Search by name
               </div>
             )}
@@ -168,22 +167,25 @@ function MonthRuler() {
     </React.Fragment>
   );
 }
-function GanttRow({ r, y, o, gapPulse }) {
-  const bars = [];
+function GanttRow({ r, y, o }) {
+  const runs = [];
   r.tr.forEach((trust, k) => {
-    const i = r.p0 + k, s = rotStart(i), e = Math.min(rotStart(i + 1), r.end);
-    if (s >= r.end) return;
-    const x = X(s) - GX0, w = X(e) - X(s) - 3;
-    if (trust === null) {
-      bars.push(
-        <div key={k} style={at(x, 15, { width: w, height: 24, borderRadius: 4, border: `1.5px dashed ${C.error}`, background: `rgba(200,30,30,${0.06 + 0.12 * gapPulse})`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11.5, fontWeight: 500, color: C.error, whiteSpace: 'nowrap' })}>No placement</div>,
-      );
-    } else {
-      bars.push(
-        <div key={k} style={at(x, 15, { width: w, height: 24, borderRadius: 4, background: trustColour(trust), color: '#fff', fontSize: 12, fontWeight: 500, padding: '0 6px', lineHeight: '24px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' })}>{trust}</div>,
-      );
-    }
+    const s = rotStart(r.p0 + k), e = Math.min(rotStart(r.p0 + k + 1), r.end);
+    if (s >= r.end || trust === null) return;
+    const last = runs[runs.length - 1];
+    if (last && last.trust === trust && last.e === s) last.e = e;
+    else runs.push({ trust, s, e });
   });
+  // A placement is split around leave, as in the app.
+  const segs = [];
+  runs.forEach((b) => {
+    if (!r.pause || b.e <= r.pause[0] || b.s >= r.pause[1]) { segs.push(b); return; }
+    if (b.s < r.pause[0]) segs.push({ ...b, e: r.pause[0] });
+    if (b.e > r.pause[1]) segs.push({ ...b, s: r.pause[1] });
+  });
+  const bars = segs.map((b) => (
+    <div key={b.s} style={at(X(b.s) - GX0, 12, { width: X(b.e) - X(b.s) - 3, height: 26, borderRadius: 3, background: trustColour(b.trust), color: '#fff', fontSize: 12.5, fontWeight: 500, padding: '0 7px', lineHeight: '26px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' })}>{b.trust}</div>
+  ));
   const endX = X(r.end) - GX0;
   return (
     <div style={at(CX, y, { width: CW, height: R_H, opacity: o, borderBottom: `1px solid ${C.line}` })}>
@@ -194,17 +196,17 @@ function GanttRow({ r, y, o, gapPulse }) {
       </div>
       <div style={at(NAME_W - 1, 0, { width: 1, height: R_H, background: C.line })} />
       <div style={at(NAME_W, 0, { width: GX1 - GX0, height: R_H, overflow: 'hidden' })}>
-        <div style={at(endX, 0, { width: GX1 - GX0 - endX, height: R_H, background: C.soft })} />
+        <div style={at(endX, 0, { width: GX1 - GX0 - endX, height: R_H, background: '#E3E3DE' })} />
         {r.grades.map(([i, g]) => {
           const gx = X(rotStart(i)) - GX0;
-          return <React.Fragment key={g}><div style={at(gx, 1, { width: 1, height: 13, background: C.inkSoft })} /><span style={at(gx + 3, 0, { fontSize: 10, color: C.inkSoft })}>{g}</span></React.Fragment>;
+          return <React.Fragment key={g}><div style={at(gx, 1, { width: 1, height: 13, background: C.inkSoft })} /><span style={at(gx + 3, -1, { fontSize: 11, color: C.ink })}>{g}</span></React.Fragment>;
         })}
         {bars}
         {r.pause && (
-          <div style={at(X(r.pause[0]) - GX0, 13, { width: X(r.pause[1]) - X(r.pause[0]), height: 28, borderRadius: 4, background: `repeating-linear-gradient(45deg, #E4E8EE, #E4E8EE 6px, #D3D9E1 6px, #D3D9E1 12px)`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 500, color: C.inkSoft })}>Paused</div>
+          <div style={at(X(r.pause[0]) - GX0, 12, { width: X(r.pause[1]) - X(r.pause[0]) - 3, height: 26, borderRadius: 3, background: C.line, padding: '0 7px', lineHeight: '26px', fontSize: 12.5, fontWeight: 500, color: C.inkSoft })}>Parental leave</div>
         )}
         <div style={at(endX - 1, 1, { width: 2, height: R_H - 2, background: C.navy })} />
-        <span style={at(endX + 5, 0, { fontSize: 10, fontWeight: 600, color: C.navy })}>{isCore(r) ? 'Completion' : 'CCT'}</span>
+        <span style={at(endX + 5, 0, { fontSize: 12, fontWeight: 600, color: C.ink })}>{isCore(r) ? 'Outcome 6' : 'CCT'}</span>
       </div>
     </div>
   );
@@ -220,35 +222,28 @@ function SummariesScreen({ t }) {
     : 1 - Easing.easeInOutCubic(clamp((t - RESET_T) / 0.7, 0, 1));
   const pressFilters = t >= OPEN_T - 0.05 && t < OPEN_T + 0.2;
   const pressExport = t >= EXPORT_T - 0.05 && t < EXPORT_T + 0.2;
-  const snack = Math.min(Easing.easeOutCubic(clamp((t - EXPORT_T - 0.5) / 0.4, 0, 1)), 1 - Easing.easeInCubic(clamp((t - 50.5) / 0.5, 0, 1)));
-  const gapPulse = t >= 30.4 && t < 36.8 ? Math.sin((t - 30.4) * 2.4) * 0.5 + 0.5 : 0;
+  const snack = Math.min(Easing.easeOutCubic(clamp((t - EXPORT_T - 0.5) / 0.4, 0, 1)), 1 - Easing.easeInCubic(clamp((t - 46.0) / 0.5, 0, 1)));
   const top = PANEL_Y + (panelH > 0 ? panelH + 16 : 0);
   const LEG_Y = top, HEAD_Y = top + 34, ROWS_Y = top + 34 + 44;
-  const total = Math.round(190 + (7 - 190) * fp);
   let gi = 0;
   const legendItem = (sw, text) => <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}>{sw}{text}</span>;
   return (
-    <div style={{ position: 'absolute', inset: 0, background: '#fff' }}>
+    <div style={{ position: 'absolute', inset: 0, background: C.ground }}>
       <Sidebar active="Summaries" />
       <div style={{ position: 'absolute', left: 0, top: TB_H, right: 0, bottom: 0, overflow: 'hidden' }}>
         <div style={{ position: 'absolute', left: 0, top: -TB_H, right: 0, height: WIN.h }}>
           {/* Rotation row */}
           <div style={at(CX, SW_Y + 2, { display: 'flex', alignItems: 'center', gap: 20 })}>
-            <span style={{ fontSize: 15, color: C.inkSoft }}>Rotation</span>
             <PeriodSwitcher label="Aug 2026" minW={96} />
           </div>
-          <div style={at(EXP_X, SW_Y, btnPrimary(pressExport, { width: EXP_W }))}><Icon name="download" size={18} color="#fff" />Export spreadsheet (.xlsx)</div>
-          <div style={at(FILT_X, SW_Y, { width: FILT_W, height: 44, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, fontSize: 15, color: C.ink, borderRadius: 8, background: pressFilters ? C.activeTint : 'transparent' })}>
+          <div style={at(EXP_X, SW_Y, btnOutline(pressExport, { width: EXP_W, padding: 0 }))}><Icon name="download" size={18} color={C.navy} />Export (.xlsx)</div>
+          <div style={at(FILT_X, SW_Y, { width: FILT_W, height: 44, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, fontSize: 15, color: C.ink, borderRadius: 4, background: pressFilters ? C.activeTint : 'transparent' })}>
             <Icon name="filter" size={16} color={C.inkSoft} />Filters<div style={{ transform: `rotate(${180 * open}deg)` }}><Icon name="down" size={14} color={C.inkSoft} /></div>
           </div>
           {panelH > 1 && <FiltersPanel status={status} t={t} h={panelH} pressAt={[{ t: FILTER_T, i: 3 }, { t: RESET_T, i: 0 }]} />}
           {/* Legend and gantt controls */}
           <div style={at(CX, LEG_Y, { width: CW, height: 28, display: 'flex', alignItems: 'center', gap: 22, fontSize: 13.5, color: C.inkSoft })}>
-            {legendItem(<span style={{ width: 18, height: 12, borderRadius: 2, background: 'repeating-linear-gradient(45deg, #E4E8EE, #E4E8EE 3px, #D3D9E1 3px, #D3D9E1 6px)' }} />, 'Paused')}
-            {legendItem(<span style={{ width: 18, height: 12, borderRadius: 2, border: `1.5px dashed ${C.error}` }} />, 'No placement')}
-            {legendItem(<span style={{ width: 2, height: 14, background: C.navy }} />, 'CCT or completion')}
-            {legendItem(<span style={{ width: 2, height: 14, background: C.error }} />, 'Today')}
-            <span style={{ color: C.ink, fontWeight: 500, fontVariantNumeric: 'tabular-nums' }}>{total} trainees</span>
+            {legendItem(<span style={{ width: 13, height: 13, borderRadius: 3, background: C.line }} />, 'Paused')}
             <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 8 }}>Colour by <span style={{ color: C.ink }}>Hospital trust</span><Icon name="down" size={13} color={C.inkSoft} /></span>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>Zoom <span style={{ color: C.ink }}>Fit all</span><Icon name="down" size={13} color={C.inkSoft} /></span>
           </div>
@@ -266,7 +261,7 @@ function SummariesScreen({ t }) {
             if (o < 0.02) return null;
             const y = ROWS_Y + idx * R_H;
             if (y > WIN.h) return null;
-            return <GanttRow key={r.n} r={r} y={y} o={o} gapPulse={keep ? gapPulse : 0} />;
+            return <GanttRow key={r.n} r={r} y={y} o={o} />;
           })}
           {/* Today */}
           <span style={at(X(TODAY) - 22, HEAD_Y - 2, { fontSize: 10.5, fontWeight: 600, color: '#fff', background: C.error, borderRadius: 3, padding: '0 5px' })}>Today</span>
@@ -274,9 +269,8 @@ function SummariesScreen({ t }) {
       </div>
       <TopBar title="Summaries" right={<div style={{ display: 'flex', gap: 8 }}><TabButton text="Placements" on /><TabButton text="Trainee summary" /><TabButton text="Progress" /></div>} />
       {snack > 0.01 && (
-        <div style={at(SB_W + (WIN.w - SB_W) / 2 - 290, 856, { width: 580, height: 52, opacity: snack, transform: `translateY(${(1 - snack) * 16}px)`, background: C.ink, color: '#fff', borderRadius: 8, display: 'flex', alignItems: 'center', gap: 12, padding: '0 18px', fontSize: 15, boxShadow: '0 6px 20px rgba(19,39,63,.25)' })}>
-          <Icon name="check" size={18} color="#6EE7B7" sw={2.2} />
-          <span>Exported 190 trainees to cohort-aug-2026.xlsx</span>
+        <div style={at(SB_W + (WIN.w - SB_W) / 2 - 170, 744, { width: 340, height: 48, opacity: snack, transform: `translateY(${(1 - snack) * 16}px)`, background: C.ink, color: '#fff', borderRadius: 4, display: 'flex', alignItems: 'center', gap: 12, padding: '0 18px', fontSize: 15, })}>
+          <span>Export saved to your downloads</span>
         </div>
       )}
     </div>
@@ -293,7 +287,7 @@ function Film({ showCaptions }) {
         <Cursor t={t} path={CURSOR} clicks={CLICKS} />
       </Camera>
       <Captions t={t} list={CAPTIONS} show={showCaptions} />
-      <TitleCard t={t} heading="Reports & the cohort gantt" kicker="Product tour · the whole programme" />
+      <TitleCard t={t} heading="The placements timeline" kicker="Product tour · 6 of 11" />
       <EndCard t={t} inAt={54} />
     </FilmRoot>
   );
