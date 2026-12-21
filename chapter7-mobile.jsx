@@ -179,7 +179,7 @@ function TraineePhone({ t }) {
       </div>
       <div style={at(SP, 424, card({ width: IW, height: 52, padding: '0 16px', display: 'flex', alignItems: 'center' }))}>
         <span style={{ fontSize: 16, fontWeight: 600, color: C.ink }}>ARCP checklist</span>
-        <span style={{ marginLeft: 'auto', fontSize: 14, color: C.inkSoft, marginRight: 10 }}>10 of 15 done</span><Icon name="down" size={14} color={C.ink} />
+        <span style={{ marginLeft: 'auto', fontSize: 14, color: C.inkSoft, marginRight: 10 }}>10 of 15 filled in</span><Icon name="down" size={14} color={C.ink} />
       </div>
       <div style={at(SP, MEET_Y, card({ width: IW, height: 260, padding: 16 }))}>
         <div style={{ fontSize: 17, fontWeight: 600, color: C.ink }}>Meetings</div>

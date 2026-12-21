@@ -491,7 +491,7 @@
         color: C.inkSoft,
         marginRight: 10
       }
-    }, "10 of 15 done"), /*#__PURE__*/React.createElement(Icon, {
+    }, "10 of 15 filled in"), /*#__PURE__*/React.createElement(Icon, {
       name: "down",
       size: 14,
       color: C.ink
